@@ -402,11 +402,11 @@ def make_2in_config() -> FrameConfig:
         strap_w=2.4,
         strap_x=5.6,
 
-        # Rear standoffs moved forward & aligned w/ 2.0 mm cam plate centerline (7.1 + 2.0/2 = 8.10 mm!)
-        rear_so_x=8.10,
+        # Rear standoffs moved closer together & thicker ears (hole->edge >= 1.85 mm!)
+        rear_so_x=6.80,
         rear_so_y=-21.5,
         so_hole_d=2.2,
-        so_ear_r=3.6,
+        so_ear_r=4.1,
         rear_hole_y=-22.2,
         rear_hole_d=4.4,
 
@@ -416,17 +416,17 @@ def make_2in_config() -> FrameConfig:
         cam_y_rear_top=20.6,
         cam_tab_top_len=4.8,
         cam_pod_y_rear=19.2,
-        # Tight predator-fang acro pod (deep visor C-notch + twin forward horns!)
-        cam_pod_y_front=51.8,
+        # Sexy swept predator-fang acro pod (wide 40° FOV + razor-sharp twin horns!)
+        cam_pod_y_front=52.6,
         cam_pivot_y=38.6,
         cam_pivot_z=15.4,
         cam_slot_tilt_deg=20.0,
         tab_fit_clear=0.12,
 
         cam_z_bottom=-1.92,
-        cam_z_top=33.8,
-        spacer_up_yz=(37.6, 30.0),
-        spacer_lo_yz=(48.6, 5.0),
+        cam_z_top=34.4,
+        spacer_up_yz=(37.6, 30.2),
+        spacer_lo_yz=(48.8, 4.8),
         spacer_hole_d=2.2,
 
         buzzer_y=26.0,
@@ -474,38 +474,38 @@ def make_35in_config() -> FrameConfig:
         has_20x20=True,
         stack_hole_d=2.2,              # 25.5x25.5 M2 (45° diamond)
         stack_20_hole_d=3.2,           # 20x20 M3 (native HDZero Race V3 grommet / stack fit)
-        center_hole_d=4.4,
+        center_hole_d=3.2,             # slimmed to keep >= 2.0 mm wall beside shifted strap slots
 
-        # Centered spine strap slots (15 mm strap)
+        # Centered spine strap slots shifted inboard -> +1.05 mm clear of M3(10,10) button heads!
         strap_len=15.0,
-        strap_w=2.8,
-        strap_x=5.5,
+        strap_w=2.4,
+        strap_x=4.9,
 
-        # Rear standoffs aligned w/ cam plate centerline (9.6 + 2.0/2 = 10.60 mm!)
+        # Rear standoffs aligned w/ cam plate centerline (9.6 + 2.0/2 = 10.60 mm!) + thicker ears
         rear_so_x=10.60,
         rear_so_y=-24.5,
         so_hole_d=2.2,
-        so_ear_r=3.9,
+        so_ear_r=4.3,
         rear_hole_y=-23.6,
         rear_hole_d=4.4,
 
-        # Forward camera pod: same predator-fang style scaled for 19x19 mm full-size camera
+        # Forward camera pod: same swept predator-fang style scaled for 19x19 mm full-size camera
         cam_y_rear_bot=22.4,
         cam_tab_bot_len=5.8,
         cam_y_rear_top=21.2,
         cam_tab_top_len=5.6,
         cam_pod_y_rear=19.8,
-        # Tight predator-fang acro pod (deep visor C-notch + twin forward horns!)
-        cam_pod_y_front=56.2,
+        # Sexy swept predator-fang acro pod (wide 40° FOV + razor-sharp twin horns!)
+        cam_pod_y_front=57.0,
         cam_pivot_y=41.2,
         cam_pivot_z=18.6,
         cam_slot_tilt_deg=20.0,
         tab_fit_clear=0.12,
 
         cam_z_bottom=-1.92,
-        cam_z_top=38.8,
-        spacer_up_yz=(40.2, 34.4),
-        spacer_lo_yz=(52.0, 6.4),
+        cam_z_top=39.4,
+        spacer_up_yz=(40.2, 34.6),
+        spacer_lo_yz=(52.2, 6.2),
         spacer_hole_d=2.2,
 
         buzzer_y=26.0,
@@ -801,12 +801,14 @@ def build_top_plate(cfg: FrameConfig):
             ]
             cutouts.append(fillet_polygon(pts, cfg.cutout_r))
 
-    # Small inboard relief slots next to the lateral front locking tabs (1798430365204 detail)
-    relief_y1 = cfg.cam_y_rear_top + 0.7
-    relief_y2 = cfg.cam_y_rear_top + cfg.cam_tab_top_len - 0.7
-    relief_x = rail_in_x - (2.2 if not is_35 else 2.3)
-    for sx in (1, -1):
-        cutouts.append(capsule_bpts((sx * relief_x, relief_y1), (sx * relief_x, relief_y2), 0.9))
+    # CNC-ready relief slots next to 3.5" lateral tabs (>= 1.6 mm wide for 1.5 mm endmill, solid >= 2.2 mm walls!).
+    # Omitted on narrow 2" nose so front locking tab root stays 100% solid 2.0 mm CF!
+    if is_35:
+        relief_y1 = cfg.cam_y_rear_top + 1.0
+        relief_y2 = cfg.cam_y_rear_top + cfg.cam_tab_top_len - 1.0
+        relief_x = 6.2
+        for sx in (1, -1):
+            cutouts.append(capsule_bpts((sx * relief_x, relief_y1), (sx * relief_x, relief_y2), 1.6))
 
     return outer_bpts, cutouts, holes
 
@@ -842,68 +844,68 @@ def build_camera_side_plate(cfg: FrameConfig):
     z_top = cfg.cam_z_top
     z_top_plate_mid = cfg.t_bot + cfg.h_stack + cfg.t_top / 2.0
 
-    # --- PREDATOR-FANG STEALTH CAMERA SIDE PLATE (inspired directly by 1798430594758 & 1798430441242!) ---
-    # Compact, slammed racing silhouette hugging the camera:
-    # - Bold forward-jutting UPPER BROW HORN + LOWER CHIN HORN
-    # - Deep aggressive inward visor C-notch (huge lens FOV + unmistakable shark/predator profile!)
-    # - Tight sculpted dome over upper spacer sweeping fastback to captive top tab
-    # - Deep graceful rear C-bay curving behind the 3-lobe window to captive bottom tab
-    # - Crisp slim walls (>= 2.1 mm everywhere, zero dead carbon slab!)
-    prong_h = 2.0 if not is_35 else 2.2
-    bot_prong_h = 1.95 if not is_35 else 2.1
-    rear_spine = 2.0 if not is_35 else 2.15
+    # --- SEXY SWEPT PREDATOR-FANG CAMERA SIDE PLATE (wide 40° FOV + CNC dogbone slots!) ---
+    # - Swept-back hawk/shark UPPER BROW FANG -> killer look AND unobstructed FOV up to 40° tilt!
+    # - Long razor-chiseled LOWER CHIN DAGGER w/ concave rising belly swoop (zero boxy nose slab!)
+    # - Deep compound visor C-notch framing the glowing amber/gold TPU gummie
+    # - CNC-ready 1.5 mm endmill dogbone mortise slots + >= 1.6 mm katana-slash aero speed-vent
+    # - Crisp slim walls (>= 2.0 mm everywhere!)
+    prong_h = 2.05 if not is_35 else 2.25
+    bot_prong_h = 2.0 if not is_35 else 2.15
+    rear_spine = 2.25 if not is_35 else 2.35   # keeps >= 1.9 mm solid CF behind 45° CNC dogbones!
     rear_x_top = top_slot_y1 - rear_spine
     rear_x_bot = bot_slot_y1 - rear_spine
 
-    # Tight rounded spacer domes
+    # Tight sculpted spacer domes
     up_dome_r = 3.5 if not is_35 else 3.7
     lo_dome_r = 3.5 if not is_35 else 3.7
     flat_bot_z = bot_slot_z1 - bot_prong_h
-    skid_kink_y = bot_slot_y2 + (2.0 if not is_35 else 2.2)
+    skid_kink_y = bot_slot_y2 + (1.6 if not is_35 else 1.8)
 
-    # BOLD forward-jutting predator fangs (true 1798430594758 silhouette!)
-    brow_horn_y = up_y + (9.0 if not is_35 else 9.6)
-    brow_horn_z = up_z - (2.4 if not is_35 else 2.6)
-    chin_horn_y = lo_y + (6.6 if not is_35 else 7.0)
-    chin_horn_z = lo_z + (3.2 if not is_35 else 3.4)
+    # Swept-back razor UPPER BROW FANG (lifted high for wide-open 40° vertical FOV!)
+    brow_horn_y = up_y + (6.9 if not is_35 else 7.6)
+    brow_horn_z = up_z - (0.35 if not is_35 else 0.55)
+    # Sharp forward-raked LOWER CHIN DAGGER
+    chin_horn_y = lo_y + (7.6 if not is_35 else 8.2)
+    chin_horn_z = lo_z + (2.0 if not is_35 else 2.2)
 
-    # Deep concave visor apex tucked cleanly ahead of the 3-lobe window!
+    # Deep aggressive concave visor apex tucked tightly ahead of the 3-lobe window!
     ang_rad = math.radians(cfg.cam_slot_tilt_deg)
     axis = (-math.sin(ang_rad), math.cos(ang_rad))
     perp = (math.cos(ang_rad), math.sin(ang_rad))
     py, pz = cfg.cam_pivot_y, cfg.cam_pivot_z
-    visor_apex_y = py + perp[0] * (5.9 if not is_35 else 6.4)
-    visor_apex_z = pz + perp[1] * (5.9 if not is_35 else 6.4) + (3.2 if not is_35 else 3.6)
+    visor_apex_y = py + perp[0] * (5.6 if not is_35 else 6.1)
+    visor_apex_z = pz + perp[1] * (5.6 if not is_35 else 6.1) + (2.8 if not is_35 else 3.2)
 
-    # Deep curved rear bay sweeping right behind the window
-    bay_mid_y = top_slot_y2 + (2.0 if not is_35 else 2.2)
+    # Deep graceful rear C-bay curving behind the 3-lobe window
+    bay_mid_y = top_slot_y2 + (1.8 if not is_35 else 2.0)
     bay_mid_z = 0.5 * (top_slot_z1 + bot_slot_z2) + (1.0 if not is_35 else 1.2)
 
     outline: List[Tuple[Pt, float]] = [
-        # 1. Closed captive bottom rear bar -> flat bottom -> steep upward chin angle!
+        # 1. Closed captive bottom rear bar -> crisp flat skid -> rising concave belly swoop!
         ((rear_x_bot,               flat_bot_z),                  0.7),
-        ((skid_kink_y,              flat_bot_z),                  1.8),
-        # 2. Tight lower spacer wrap -> jutting LOWER CHIN FANG!
-        ((lo_y + 1.0,               lo_z - lo_dome_r),            1.8),
-        ((chin_horn_y,              chin_horn_z - 1.8),           1.2),
-        ((chin_horn_y,              chin_horn_z + 0.7),           0.9),
-        # 3. Sharp inward sweep -> DEEP CONCAVE VISOR C-NOTCH (signature 1798430594758 look!)
-        ((lo_y - 1.2,               lo_z + lo_dome_r + 1.6),      1.4),
-        ((visor_apex_y,             visor_apex_z),                1.9),
-        # 4. Bold flare OUT to the forward-jutting UPPER BROW HORN!
-        ((brow_horn_y,              brow_horn_z - 0.9),           0.9),
-        ((brow_horn_y - 0.8,        brow_horn_z + 2.3),           1.1),
-        # 5. Swept compact dome tightly hugging upper cross spacer!
-        ((up_y + 2.4,               up_z + up_dome_r - 0.4),      1.8),
-        ((up_y - 1.6,               up_z + up_dome_r + 0.2),      2.8),
-        # 6. Gorgeous fastback slope sweeping cleanly down to captive top tab leg!
-        ((rear_x_top + 1.0,         top_slot_z2 + prong_h + 1.2), 1.8),
+        ((skid_kink_y,              flat_bot_z),                  2.0),
+        # 2. Tight lower spacer wrap -> razor-chiseled LOWER CHIN DAGGER!
+        ((lo_y + 0.6,               lo_z - lo_dome_r),            2.0),
+        ((chin_horn_y,              chin_horn_z - 1.9),           0.8),
+        ((chin_horn_y - 0.5,        chin_horn_z + 0.65),          0.75),
+        # 3. Sharp inward sweep -> DEEP COMPOUND VISOR C-NOTCH!
+        ((lo_y - 1.1,               lo_z + lo_dome_r + 1.1),      1.6),
+        ((visor_apex_y,             visor_apex_z),                2.2),
+        # 4. Crisp predatory flare OUT to swept-back UPPER BROW FANG (wide-open 40° FOV!)
+        ((brow_horn_y,              brow_horn_z - 0.6),           0.75),
+        ((brow_horn_y - 1.1,        brow_horn_z + 2.3),           1.0),
+        # 5. Tight aerodynamic dome crowning the upper cross spacer!
+        ((up_y + 1.9,               up_z + up_dome_r - 0.1),      1.8),
+        ((up_y - 1.8,               up_z + up_dome_r + 0.35),     2.8),
+        # 6. Sleek fighter-jet fastback slope down to captive top tab!
+        ((rear_x_top + 1.2,         top_slot_z2 + prong_h + 1.1), 1.8),
         ((rear_x_top,               top_slot_z2 + prong_h),       0.8),
         ((rear_x_top,               top_slot_z1 - prong_h),       0.8),
         # 7. Crisp horizontal top leg underside -> deep sculpted rear C-bay!
-        ((bay_mid_y + 0.4,          top_slot_z1 - prong_h),       1.2),
-        ((bay_mid_y + 1.4,          bay_mid_z + 1.2),             2.6),
-        ((bot_slot_y2 + 1.2,        bot_slot_z2 + prong_h),       1.4),
+        ((bay_mid_y + 0.3,          top_slot_z1 - prong_h),       1.2),
+        ((bay_mid_y + 1.5,          bay_mid_z + 1.0),             2.8),
+        ((bot_slot_y2 + 1.1,        bot_slot_z2 + prong_h),       1.5),
         # 8. Horizontal bottom leg top face back to straight rear bar
         ((rear_x_bot,               bot_slot_z2 + prong_h),       0.8),
     ]
@@ -919,21 +921,31 @@ def build_camera_side_plate(cfg: FrameConfig):
     holes.append(((up_y, up_z), cfg.spacer_hole_d / 2.0))
     holes.append(((lo_y, lo_z), cfg.spacer_hole_d / 2.0))
 
-    # Captive enclosed bottom & top tab mortise slots (bulletproof acro lock!)
-    bot_slot_pts = [
-        (bot_slot_y1, bot_slot_z1),
-        (bot_slot_y2, bot_slot_z1),
-        (bot_slot_y2, bot_slot_z2),
-        (bot_slot_y1, bot_slot_z2),
-    ]
-    top_slot_pts = [
-        (top_slot_y1, top_slot_z1),
-        (top_slot_y2, top_slot_z1),
-        (top_slot_y2, top_slot_z2),
-        (top_slot_y1, top_slot_z2),
-    ]
-    cutouts.append(fillet_polygon(bot_slot_pts, 0.35))
-    cutouts.append(fillet_polygon(top_slot_pts, 0.35))
+    # CNC-ready captive mortise slots with 45° dogbone corner reliefs (clears Ø1.5 mm endmill!)
+    def dogbone_slot_bpts(x1: float, y1: float, x2: float, y2: float, ext: float = 0.34, span: float = 0.62) -> List[BPt]:
+        # Clean concave-free 45° relieved octagonal corner tabs extending only 0.34 mm past X ends
+        pts_d = [
+            (x1 + span, y1),
+            (x2 - span, y1),
+            (x2 + ext,  y1 + 0.08),
+            (x2 + ext,  y1 + 0.56),
+            (x2,        y1 + 0.90),
+            (x2,        y2 - 0.90),
+            (x2 + ext,  y2 - 0.56),
+            (x2 + ext,  y2 - 0.08),
+            (x2 - span, y2),
+            (x1 + span, y2),
+            (x1 - ext,  y2 - 0.08),
+            (x1 - ext,  y2 - 0.56),
+            (x1,        y2 - 0.90),
+            (x1,        y1 + 0.90),
+            (x1 - ext,  y1 + 0.56),
+            (x1 - ext,  y1 + 0.08),
+        ]
+        return fillet_polygon(pts_d, 0.24)
+
+    cutouts.append(dogbone_slot_bpts(bot_slot_y1, bot_slot_z1, bot_slot_y2, bot_slot_z2))
+    cutouts.append(dogbone_slot_bpts(top_slot_y1, top_slot_z1, top_slot_y2, top_slot_z2))
 
     # Signature hollow 3-lobe zigzag window for custom TPU gummie insert!
     lobe_hw = 4.10 if not is_35 else 4.50
@@ -967,15 +979,15 @@ def build_camera_side_plate(cfg: FrameConfig):
     w_rads = [r for _, r in window_poly]
     cutouts.append(fillet_polygon(w_pts, w_rads))
 
-    # Crisp slanted aero speed-vent tucked cleanly behind the lower/middle lobe (>= 2.0 mm walls!)
+    # Crisp slanted katana-slash aero speed-vent (>= 1.6 mm wide for 1.5 mm CNC endmill!)
     if not is_35:
-        v1 = (bot_slot_y2 + 3.8, bot_slot_z2 + 2.6)
-        v2 = (bot_slot_y2 + 4.8, bot_slot_z2 + 6.2)
-        cutouts.append(capsule_bpts(v1, v2, 1.5))
+        v1 = (bot_slot_y2 + 3.6, bot_slot_z2 + 2.7)
+        v2 = (bot_slot_y2 + 4.9, bot_slot_z2 + 6.9)
+        cutouts.append(capsule_bpts(v1, v2, 1.6))
     else:
-        v1 = (bot_slot_y2 + 4.2, bot_slot_z2 + 2.8)
-        v2 = (bot_slot_y2 + 5.4, bot_slot_z2 + 7.2)
-        cutouts.append(capsule_bpts(v1, v2, 1.7))
+        v1 = (bot_slot_y2 + 4.1, bot_slot_z2 + 2.9)
+        v2 = (bot_slot_y2 + 5.6, bot_slot_z2 + 8.0)
+        cutouts.append(capsule_bpts(v1, v2, 1.8))
 
     return outer_bpts, cutouts, holes
 

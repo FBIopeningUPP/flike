@@ -511,8 +511,8 @@ def build_one_frame(data, out_dir):
         sc_top.translate(App.Vector(sx, cfg["rear_so_y"], t_bot + h_stack + t_top))
         register(f"screw_rear_top_{side}", sc_top, "Hardware", screw_silver)
 
-        # Bottom M2 screw (head under bottom plate, shank pointing +Z)
-        sc_bot = make_m2_button_screw(shank_len=4.5)
+        # Bottom M2 screw (head under bottom plate, shank pointing +Z: M2x6 for 3mm CF, M2x8 for 4mm CF)
+        sc_bot = make_m2_button_screw(shank_len=(6.0 if name == "2in" else 8.0))
         sc_bot.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 180.0)
         sc_bot.translate(App.Vector(sx, cfg["rear_so_y"], 0.0))
         register(f"screw_rear_bot_{side}", sc_bot, "Hardware", screw_silver)

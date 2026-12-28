@@ -23,20 +23,22 @@ Lightweight, predator-fang True-X acro freestyle FPV frames in **2-inch** and **
 | --- | --- | --- |
 | **Geometry** | `101.5 mm` True-X | `166.0 mm` True-X |
 | **Carbon plates** (`3K matte`, `1.58 g/cm³`) | `3.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 | `4.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 |
-| **Carbon weight (B-Rep = DXF)** | **`16.71 g`** (`10.69` + `2.19` + `3.83`) | **`32.79 g`** (`25.06` + `2.99` + `4.74`) |
+| **Carbon weight (B-Rep = DXF)** | **`16.64 g`** (`10.64` + `2.19` + `3.81`) | **`33.06 g`** (`25.30` + `3.04` + `4.73`) |
 | **TPU gummies ×2 (`TPU 95A`, `1.21 g/cm³`)** | **`0.80 g`** (`0.40 g` ea) | **`0.89 g`** (`0.45 g` ea) |
 | **Stack height (`h_stack`)** | `16.0 mm` *(slimmest practical: `15 mm`)* | `21.0 mm` *(slimmest practical: `15 mm`)* |
 | **Stack mounting** | `25.5×25.5 mm` 45° diamond (`M2`) | `25.5×25.5 mm` (`M2`) + `20×20 mm` (`M3`) |
 | **Motor mounting** | `9×9 mm` (`M2`, `Ø4.6 mm` shaft hole) | `12×12 mm` (`M2`, `Ø5.8 mm` shaft hole) |
 | **Camera bay inner gap** | `14.2 mm` (`14 mm` O4 Lite / Nano) | `19.2 mm` (`19×19` Micro; O4 Lite w/ `2.5 mm` spacers) |
-| **Rear standoffs** (aligned w/ cam plates) | `M2×16 mm` @ `(±8.10, -21.5 mm)` | `M2×21 mm` @ `(±10.60, -24.5 mm)` |
-| **Front cross spacers** | `M2×14.2 mm` (`OD 4.0 mm`) | `M2×19.2 mm` (`OD 4.0 mm`) |
+| **Rear standoffs** | `M2×16 mm` @ `(±6.80, -21.5 mm)` | `M2×21 mm` @ `(±10.60, -24.5 mm)` |
+| **Front cross spacers** | `14.2 mm` *(or `14 mm` + `0.1 mm` shims)* | `19.2 mm` *(or `19 mm` + `0.1 mm` shims)* |
 | **Rear top-plate antenna hole** | `Ø4.0 mm` | `Ø6.2 mm` |
-| **Battery strap slot** | `10 mm` strap (centered spine) | `15 mm` strap (centered spine) |
+| **Battery strap slot** | `10 mm` strap (centered spine) | `15 mm` strap (`+1.05 mm` clear of M3 heads) |
 | **Prop → prop tip clearance** | `+20.97 mm` | `+28.48 mm` |
-| **Prop → cam CF / TPU flange / rear ear** | `+1.39` / `+0.59` / `+2.29 mm` | `+2.64` / `+1.84` / `+10.65 mm` |
+| **Prop → cam CF / TPU flange / rear ear** | `+1.39` / `+0.59` / **`+2.95 mm`** | `+2.64` / `+1.84` / **`+10.25 mm`** |
+| **Unobstructed lens FOV @ `40°` tilt** | **`±44.6°`** vertical *(brow)* | **`±52.0°`** vertical *(brow)* |
 | **O4 Lite tilt clearance (`0° / 20° / 40°`)** | Top `≥ +1.56 mm`, spacers `≥ +1.21 mm` | Top `≥ +3.42 mm`, spacers `≥ +2.76 mm` |
 | **Nano / 19×19 clearance (`0° / 20° / 40°`)** | Top `≥ +3.74 mm`, spacers `≥ +3.25 mm` | Top `≥ +1.25 mm`, spacers `≥ +1.00 mm` |
+| **CNC endmill compatibility** | `Ø1.5 mm` (`45°` dogbone mortises, `1.6 mm` vent) | `Ø1.5 mm` (`45°` dogbone mortises, `1.6–1.8 mm` slots) |
 
 ---
 
@@ -73,11 +75,15 @@ Print-ready STLs sit **outer retention flange flat on `Z = 0`** — zero overhan
 ## Hardware BOM (Per Frame)
 
 - **2×** Rear M2 standoffs: `16 mm` (2") / `21 mm` (3.5")
-- **2×** Front M2 cross spacers (`OD 4.0 mm`): `14.2 mm` (2") / `19.2 mm` (3.5")
-- **8×** `M2×5` frame/spacer button-head screws
+- **2×** Front M2 cross spacers (`OD 4.0 mm`): `14.2 mm` (2") / `19.2 mm` (3.5") *(or standard `14 mm` / `19 mm` + `0.1 mm` M2 shim per side)*
+- **2×** Rear **bottom** M2 screws: **`M2×6`** (2", `3 mm` CF) / **`M2×8`** (3.5", `4 mm` CF)
+- **6×** `M2×5` button-head screws (2× rear top + 4× front cross spacers)
+- **16×** Motor M2 screws: **`M2×5`** (2") / **`M2×6`** (3.5") *(confirm screws don't touch motor windings)*
 - **2–4×** `M2×5` or `M2×6` camera mounting screws (+ optional M2 washers)
 - **2×** Printed TPU 95A camera pod gummies (1× L, 1× R)
 - *(3.5" w/ O4 Lite only)* **2–4×** `2.5 mm` M2 side spacers
+
+*Note: Before cutting carbon, print all 4 flat plates in PLA/PETG at actual thickness to dry-fit your exact stack, USB-C plug, battery strap, and camera driver access.*
 
 ---
 
