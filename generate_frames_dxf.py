@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Parametric 1:1 mm DXF generator for Kaku-2.5"-inspired True-X FPV frames:
-  - 2-inch  (105 mm True-X, 2.5 mm bottom, 1.5 mm top, 1.5 mm camera side plates)
-  - 3.5-inch (162 mm True-X, 4.0 mm bottom, 2.0 mm top, 2.0 mm camera side plates)
+Parametric 1:1 mm DXF generator for Flike True-X FPV frames:
+  - 2-inch  (101.5 mm True-X, 3.0 mm bottom, 2.0 mm top, 2.0 mm camera side plates)
+  - 3.5-inch (166.0 mm True-X, 4.0 mm bottom, 2.0 mm top, 2.0 mm camera side plates)
 
 Outputs clean closed LWPOLYLINE loops (with true arc fillets/bulges) in mm,
 ready for CNC carbon cutting and direct 1:1 import into Blender.
