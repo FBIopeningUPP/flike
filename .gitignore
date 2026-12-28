@@ -1,0 +1,18 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# CAD & Blender auto-backups
+*.blend1
+*.FCBak
+
+# Local reference material & archives (not published)
+images/
+frame_design_pack.zip
+BLENDER_REVERSE_ENGINEERING_PLAN.md
+DESIGN.md
+preview_pod_concepts.py
+dxf_output/previews/camera_pod_3_concepts.png
+
+# OS noise
+.DS_Store

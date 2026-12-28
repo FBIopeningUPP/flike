@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""
+Headless Blender script to assemble the exported 2" and 3.5" FPV frames into
+clean, ready-to-edit .blend files (metric mm unit scale 0.001, organized
+collections, procedural carbon fiber & metal shaders, clearance proxies,
+studio lighting, and isometric camera) plus preview renders.
+
+Run with:
+  blender --background --python /home/milind/Designs/flike/build_blend.py
+"""
+
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+
+def reset_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 0.001  # 1 Blender Unit = 1 mm
+    scene.unit_settings.length_unit = "MILLIMETERS"
+    return scene
+
+
+def get_or_create_collection(name, parent=None):
+    if name in bpy.data.collections:
+        return bpy.data.collections[name]
+    col = bpy.data.collections.new(name)
+    if parent is None:
+        bpy.context.scene.collection.children.link(col)
+    else:
+        parent.children.link(col)
+    return col
+
+
+def make_carbon_mat(name="Carbon_Fiber_Mat", base_val=0.06):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.34
+    bsdf.inputs["Metallic"].default_value = 0.12
+    # Subtle fine realistic 3K carbon weave (NOT oversized checkerboard!)
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (1.8, 1.8, 1.8)
+    mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(45.0))
+    checker = nt.nodes.new("ShaderNodeTexChecker")
+    checker.inputs["Scale"].default_value = 1.0
+    checker.inputs["Color1"].default_value = (base_val, base_val, base_val * 1.06, 1.0)
+    checker.inputs["Color2"].default_value = (base_val * 2.05, base_val * 2.08, base_val * 2.2, 1.0)
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.10
+    bump.inputs["Distance"].default_value = 0.08
+
+    nt.links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], checker.inputs["Vector"])
+    nt.links.new(checker.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(checker.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    # Viewport / Workbench dark charcoal matte carbon color
+    mat.diffuse_color = (base_val * 1.45, base_val * 1.48, base_val * 1.58, 1.0)
+    mat.metallic = 0.15
+    mat.roughness = 0.36
+    return mat
+
+
+def make_tpu_mat(name="TPU_Racing_Red", color=(0.82, 0.09, 0.08)):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.44
+    bsdf.inputs["Metallic"].default_value = 0.0
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.42
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.12
+    # Also set viewport diffuse_color so Workbench renders exact vibrant red!
+    mat.diffuse_color = (*color, 1.0)
+    mat.roughness = 0.44
+    return mat
+
+
+def make_metal_mat(name, color, metallic=0.92, roughness=0.25):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    mat.diffuse_color = (*color, 1.0)
+    mat.metallic = metallic
+    mat.roughness = roughness
+    return mat
+
+
+def make_glass_proxy_mat(name, color, alpha=0.14):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Alpha"].default_value = alpha
+    bsdf.inputs["Roughness"].default_value = 0.25
+    if hasattr(mat, "blend_method"):
+        mat.blend_method = "BLEND"
+    return mat
+
+
+def import_stl_object(filepath, name, col, mat):
+    # Blender 4+/5+ uses wm.stl_import
+    if hasattr(bpy.ops.wm, "stl_import"):
+        bpy.ops.wm.stl_import(filepath=filepath, global_scale=1.0)
+    else:
+        bpy.ops.import_mesh.stl(filepath=filepath, global_scale=1.0)
+    obj = bpy.context.selected_objects[0]
+    obj.name = name
+    for c in list(obj.users_collection):
+        c.objects.unlink(obj)
+    col.objects.link(obj)
+    if obj.data.materials:
+        obj.data.materials[0] = mat
+    else:
+        obj.data.materials.append(mat)
+    # Set smooth shading only for curved hardware; micro-bevel plates & molded gummies for crisp edges!
+    if "plate" in name or "gummie" in name:
+        bpy.ops.object.shade_flat()
+        bev = obj.modifiers.new(name="CNC_MicroBevel", type="BEVEL")
+        bev.width = 0.16 if "plate" in name else 0.10
+        bev.segments = 2
+        bev.limit_method = "ANGLE"
+        bev.angle_limit = math.radians(38.0)
+    else:
+        bpy.ops.object.shade_smooth()
+        if hasattr(obj.data, "use_auto_smooth"):
+            obj.data.use_auto_smooth = True
+    return obj
+
+
+def add_clearance_proxies(cfg, col):
+    """Add prop disc circles & DJI O4 Lite + Analog Nano camera boxes (viewport wireframe)."""
+    s = cfg["wheelbase"] / (2.0 * math.sqrt(2.0))
+    prop_r = cfg["prop_in"] * 25.4 / 2.0
+    prop_z = cfg["t_bot"] + (10.0 if cfg["name"] == "2in" else 13.0)
+    prop_mat = make_glass_proxy_mat("Proxy_Prop_Mat", (0.15, 0.65, 1.0), 0.12)
+
+    for idx, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=64,
+            radius=prop_r,
+            depth=0.6,
+            location=(sx * s, sy * s, prop_z),
+        )
+        p = bpy.context.active_object
+        p.name = f"PROXY_prop_disc_{idx+1}"
+        p.display_type = "WIRE"
+        p.hide_render = True
+        p.data.materials.append(prop_mat)
+        for c in list(p.users_collection):
+            c.objects.unlink(p)
+        col.objects.link(p)
+
+    # DJI O4 Lite camera adapter proxy (14 x 11 x 20 mm) at 22 deg tilt
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]))
+    cam_box = bpy.context.active_object
+    cam_box.name = "PROXY_DJI_O4_Lite_cam_14x20"
+    cam_box.scale = (14.0, 11.0, 20.0)
+    cam_box.rotation_euler = (math.radians(-22.0), 0.0, 0.0)
+    cam_box.display_type = "WIRE"
+    cam_box.hide_render = True
+    for c in list(cam_box.users_collection):
+        c.objects.unlink(cam_box)
+    col.objects.link(cam_box)
+
+    # Full-size 19x19 mm Micro camera proxy on 3.5"
+    if cfg["name"] == "3.5in":
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]))
+        micro_box = bpy.context.active_object
+        micro_box.name = "PROXY_FullSize_Micro_19x19"
+        micro_box.scale = (19.0, 19.0, 19.0)
+        micro_box.rotation_euler = (math.radians(-20.0), 0.0, 0.0)
+        micro_box.display_type = "WIRE"
+        micro_box.hide_render = True
+        for c in list(micro_box.users_collection):
+            c.objects.unlink(micro_box)
+        col.objects.link(micro_box)
+
+    # Analog nano camera proxy (14 x 12 x 14 mm)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]))
+    ana_box = bpy.context.active_object
+    ana_box.name = "PROXY_Analog_Nano_14x14"
+    ana_box.scale = (14.0, 12.0, 14.0)
+    ana_box.rotation_euler = (math.radians(-22.0), 0.0, 0.0)
+    ana_box.display_type = "WIRE"
+    ana_box.hide_render = True
+    for c in list(ana_box.users_collection):
+        c.objects.unlink(ana_box)
+    col.objects.link(ana_box)
+
+    def add_wire_box(name, size_xyz, loc_xyz, rot_z_deg=0.0, hide_viewport=False):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc_xyz)
+        obj = bpy.context.active_object
+        obj.name = name
+        obj.scale = size_xyz
+        obj.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+        obj.display_type = "WIRE"
+        obj.hide_render = True
+        obj.hide_set(hide_viewport)
+        for c in list(obj.users_collection):
+            c.objects.unlink(obj)
+        col.objects.link(obj)
+        return obj
+
+    t_bot = cfg["t_bot"]
+    is_35 = cfg["name"] == "3.5in"
+    # 1. 45°-rotated 25.5x25.5 AIO FC/ESC (approx 30x30x5 mm on 2 mm gummies)
+    add_wire_box("PROXY_AIO_25p5_45deg", (30.0, 30.0, 5.0), (0.0, 0.0, t_bot + 2.0 + 2.5), rot_z_deg=45.0)
+    # 2. HDZero Race V3 VTX (28 x 32 x 5 mm, 20x20 mounting, stacked above AIO w/ grommets)
+    vtx_z = t_bot + (9.0 if not is_35 else 10.5) + 2.5
+    add_wire_box("PROXY_HDZero_RaceV3_28x32x5", (28.0, 32.0, 5.0), (0.0, 0.0, vtx_z), rot_z_deg=0.0)
+    # 3. DJI O4 Lite VTX board (30.5 x 30.5 x 5 mm, toggleable alternative to Race V3)
+    add_wire_box("PROXY_DJI_O4_Lite_VTX_30p5x30p5x5", (30.5, 30.5, 5.0), (0.0, 0.0, vtx_z), rot_z_deg=0.0, hide_viewport=True)
+    # 4. TBS Unify Pro32 Nano 5G8 (15 x 13 x 2.5 mm, rear deck / upper slot alternative)
+    add_wire_box("PROXY_TBS_Pro32_Nano_15x13x2p5", (15.0, 13.0, 2.5), (0.0, -10.0 if not is_35 else -12.0, t_bot + cfg["h_stack"] - 2.0), rot_z_deg=0.0)
+    # 5. ELRS Nano RX (EP1/RP1: 18 x 10 x 3 mm sideways in rear bay ahead of standoffs!)
+    rx_y = cfg["rear_so_y"] + (6.8 if not is_35 else 7.8)
+    add_wire_box("PROXY_ELRS_Nano_RX_18x10x3", (18.0, 10.0, 3.0), (0.0, rx_y, t_bot + 3.5), rot_z_deg=0.0)
+
+
+def setup_studio(cfg, col):
+    wb = cfg["wheelbase"]
+    # Clean bright studio backdrop (Kayoumini product-render aesthetic!)
+    world = bpy.data.worlds.new("StudioWorld")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    if bg:
+        bg.inputs["Color"].default_value = (0.86, 0.87, 0.89, 1.0)
+        bg.inputs["Strength"].default_value = 0.52
+    world.color = (0.86, 0.87, 0.89)
+
+    # Seamless light studio floor catching crisp contact shadows
+    floor_mat = bpy.data.materials.new("Studio_Floor_Mat")
+    floor_mat.use_nodes = True
+    f_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
+    f_bsdf.inputs["Base Color"].default_value = (0.86, 0.87, 0.89, 1.0)
+    f_bsdf.inputs["Roughness"].default_value = 0.72
+    floor_mat.diffuse_color = (0.86, 0.87, 0.89, 1.0)
+    bpy.ops.mesh.primitive_plane_add(size=wb * 14.0, location=(0.0, 0.0, -1.94))
+    floor_obj = bpy.context.active_object
+    floor_obj.name = "Studio_Floor"
+    floor_obj.data.materials.append(floor_mat)
+    for c in list(floor_obj.users_collection):
+        c.objects.unlink(floor_obj)
+    col.objects.link(floor_obj)
+
+    # Balanced Key, Fill, Rim studio lights (rich shadows, zero washout!)
+    lights = [
+        ("Key_Light", "AREA", (wb * 0.9, wb * 0.9, wb * 1.15), 72000.0 * (wb / 105.0) ** 2, wb * 0.55),
+        ("Fill_Light", "AREA", (-wb * 1.2, wb * 0.45, wb * 0.7), 18000.0 * (wb / 105.0) ** 2, wb * 1.1),
+        ("Rim_Light", "AREA", (0.0, -wb * 1.25, wb * 0.85), 42000.0 * (wb / 105.0) ** 2, wb * 0.8),
+    ]
+    target = Vector((0.0, 6.0, cfg["h_stack"] * 0.40))
+    for lname, ltype, loc, energy, size in lights:
+        ldata = bpy.data.lights.new(lname, type=ltype)
+        ldata.energy = energy
+        ldata.size = size
+        lobj = bpy.data.objects.new(lname, ldata)
+        lobj.location = loc
+        direction = target - lobj.location
+        lobj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+        col.objects.link(lobj)
+
+    # Full-frame low aggressive 3/4 Kayoumini hero camera (all 4 red bumpers clearly visible!)
+    cam_data = bpy.data.cameras.new("Hero_Camera")
+    cam_data.lens = 50.0
+    cam_data.clip_start = 0.5
+    cam_data.clip_end = 5000.0
+    cam_obj = bpy.data.objects.new("Hero_Camera", cam_data)
+    cam_obj.location = (wb * 1.05, wb * 1.48, wb * 0.62)
+    direction = target - cam_obj.location
+    cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    col.objects.link(cam_obj)
+    bpy.context.scene.camera = cam_obj
+
+    # Clean exposure tuning for AgX so blacks stay deep charcoal & red pops crimson!
+    bpy.context.scene.view_settings.exposure = -0.35
+
+    # Viewport clipping in mm
+    for area in bpy.context.screen.areas if bpy.context.screen else []:
+        if area.type == "VIEW_3D":
+            for space in area.spaces:
+                if space.type == "VIEW_3D":
+                    space.clip_start = 0.2
+                    space.clip_end = 5000.0
+
+
+def build_blend(manifest_path, out_blend, render_path):
+    with open(manifest_path, "r") as f:
+        man = json.load(f)
+    cfg = man["cfg"]
+    scene = reset_scene()
+
+    col_cf = get_or_create_collection("Carbon_Plates")
+    col_tpu = get_or_create_collection("TPU_Parts")
+    col_hw = get_or_create_collection("Hardware")
+    col_px = get_or_create_collection("Clearance_Proxies")
+    col_st = get_or_create_collection("Studio")
+
+    mat_cf = make_carbon_mat("Carbon_Fiber_3K", 0.012)
+    mat_cf_cam = make_carbon_mat("Carbon_Fiber_CamSide", 0.010)
+    mat_tpu = make_tpu_mat("TPU_Amber_Gold", (0.86, 0.56, 0.06))
+    # Crimson-anodized aluminum standoffs & cross spacers pop INSANELY against matte 3K carbon!
+    mat_so = make_metal_mat("Anodized_Crimson_Standoff", (0.58, 0.032, 0.030), metallic=0.88, roughness=0.22)
+    mat_sc = make_metal_mat("Stainless_M2_Screw", (0.82, 0.84, 0.88), metallic=0.96, roughness=0.16)
+
+    for p in man["parts"]:
+        pname = p["name"]
+        if p["group"] == "Carbon_Plates":
+            col = col_cf
+            mat = mat_cf_cam if "camera_side" in pname else mat_cf
+        elif p["group"] == "TPU_Parts":
+            col = col_tpu
+            mat = mat_tpu
+        else:
+            col = col_hw
+            mat = mat_sc if "screw" in pname else mat_so
+        import_stl_object(p["stl"], pname, col, mat)
+
+    add_clearance_proxies(cfg, col_px)
+    setup_studio(cfg, col_st)
+
+    # Save .blend file first
+    bpy.ops.wm.save_as_mainfile(filepath=out_blend)
+    print(f"[{cfg['name']}] Saved Blender assembly: {out_blend}")
+
+    # Render gorgeous bright Kayoumini-style hero shot!
+    scene.render.resolution_x = 1440
+    scene.render.resolution_y = 900
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.filepath = render_path
+    # Prefer BLENDER_EEVEE for real shadows, glossy metal, & 3K carbon weave; fallback to bright Workbench!
+    rendered = False
+    try:
+        scene.render.engine = "BLENDER_EEVEE"
+        scene.eevee.taa_render_samples = 32
+        bpy.ops.render.render(write_still=True)
+        print(f"[{cfg['name']}] Rendered EEVEE preview: {render_path}")
+        rendered = True
+    except Exception as exc:
+        print(f"[{cfg['name']}] EEVEE unavailable ({exc}), falling back to bright Workbench")
+    if not rendered:
+        scene.render.engine = "BLENDER_WORKBENCH"
+        scene.display.shading.light = "STUDIO"
+        scene.display.shading.color_type = "MATERIAL"
+        scene.display.shading.show_shadows = True
+        scene.display.shading.show_cavity = True
+        scene.display.shading.cavity_type = "WORLD"
+        scene.display.shading.show_object_outline = True
+        scene.display.shading.object_outline_color = (0.05, 0.05, 0.06)
+        scene.display.shading.background_type = "WORLD"
+        try:
+            bpy.ops.render.render(write_still=True)
+            print(f"[{cfg['name']}] Rendered bright Workbench preview: {render_path}")
+        except Exception as exc:
+            print(f"[{cfg['name']}] Headless render skipped: {exc}")
+
+
+def main():
+    base = "/home/milind/Designs/flike/assembled_output"
+    stl_dir = os.path.join(base, "parts_stl")
+    prev_dir = os.path.join(base, "previews")
+    os.makedirs(prev_dir, exist_ok=True)
+    for name in ("2in", "3.5in"):
+        build_blend(
+            os.path.join(stl_dir, f"{name}_manifest.json"),
+            os.path.join(base, f"{name}_frame_assembled.blend"),
+            os.path.join(prev_dir, f"{name}_3d_blender_preview.png"),
+        )
+
+
+main()
