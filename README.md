@@ -23,8 +23,8 @@ Lightweight, predator-fang True-X acro freestyle FPV frames in **2-inch** and **
 | --- | --- | --- |
 | **Geometry** | `101.5 mm` True-X | `166.0 mm` True-X |
 | **Carbon plates** (`3K matte`, `1.58 g/cm³`) | `3.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 | `4.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 |
-| **Carbon weight (B-Rep = DXF)** | **`16.64 g`** (`10.64` + `2.19` + `3.81`) | **`33.06 g`** (`25.30` + `3.04` + `4.73`) |
-| **TPU gummies ×2 (`TPU 95A`, `1.21 g/cm³`)** | **`0.80 g`** (`0.40 g` ea) | **`0.89 g`** (`0.45 g` ea) |
+| **Carbon weight (B-Rep = DXF)** | **`16.36 g`** (`10.64` + `2.19` + `3.53`) | **`32.77 g`** (`25.30` + `3.04` + `4.44`) |
+| **TPU gummies ×2 (`TPU 95A`, `1.21 g/cm³`)** | **`0.76 g`** (`0.38 g` ea) | **`0.85 g`** (`0.42 g` ea) |
 | **Stack height (`h_stack`)** | `16.0 mm` *(slimmest practical: `15 mm`)* | `21.0 mm` *(slimmest practical: `15 mm`)* |
 | **Stack mounting** | `25.5×25.5 mm` 45° diamond (`M2`) | `25.5×25.5 mm` (`M2`) + `20×20 mm` (`M3`) |
 | **Motor mounting** | `9×9 mm` (`M2`, `Ø4.6 mm` shaft hole) | `12×12 mm` (`M2`, `Ø5.8 mm` shaft hole) |
@@ -35,7 +35,7 @@ Lightweight, predator-fang True-X acro freestyle FPV frames in **2-inch** and **
 | **Battery strap slot** | `10 mm` strap (centered spine) | `15 mm` strap (`+1.05 mm` clear of M3 heads) |
 | **Prop → prop tip clearance** | `+20.97 mm` | `+28.48 mm` |
 | **Prop → cam CF / TPU flange / rear ear** | `+1.39` / `+0.59` / **`+2.95 mm`** | `+2.64` / `+1.84` / **`+10.25 mm`** |
-| **Unobstructed lens FOV @ `40°` tilt** | **`±44.6°`** vertical *(brow)* | **`±52.0°`** vertical *(brow)* |
+| **Unobstructed lens FOV @ `40°` tilt** | **`±56.3°`** vertical *(brow)* | **`±65.8°`** vertical *(brow)* |
 | **O4 Lite tilt clearance (`0° / 20° / 40°`)** | Top `≥ +1.56 mm`, spacers `≥ +1.21 mm` | Top `≥ +3.42 mm`, spacers `≥ +2.76 mm` |
 | **Nano / 19×19 clearance (`0° / 20° / 40°`)** | Top `≥ +3.74 mm`, spacers `≥ +3.25 mm` | Top `≥ +1.25 mm`, spacers `≥ +1.00 mm` |
 | **CNC endmill compatibility** | `Ø1.5 mm` (`45°` dogbone mortises, `1.6 mm` vent) | `Ø1.5 mm` (`45°` dogbone mortises, `1.6–1.8 mm` slots) |
@@ -63,8 +63,8 @@ Print-ready STLs sit **outer retention flange flat on `Z = 0`** — zero overhan
 
 | File | Size (L × W × H) | Min Neck Wall | O4 Lite Tilt Range | Single-Screw Cam Tilt |
 | --- | --- | --- | --- | --- |
-| [`2in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/2in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/2in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/2in_camera_gummie_R_print_flat.stl)) | `15.35 × 21.96 × 2.80 mm` | `1.25 mm` (`3.1` perim) | `19°–30°` (`4.0×2.3 mm` slots) | `0°–45°` (`5.4×2.3 mm` slot) |
-| [`3.5in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_R_print_flat.stl)) | `16.21 × 22.59 × 2.80 mm` | `1.29 mm` (`3.2` perim) | `17°–34°` (`4.8×2.3 mm` slots) | `0°–45°` (`6.2×2.3 mm` slot) |
+| [`2in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/2in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/2in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/2in_camera_gummie_R_print_flat.stl)) | `15.07 × 21.48 × 2.80 mm` | `1.26 mm` (`3.1` perim) | `19°–30°` (`4.0×2.3 mm` slots) | `0°–45°` (`5.4×2.3 mm` slot) |
+| [`3.5in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_R_print_flat.stl)) | `15.93 × 22.11 × 2.80 mm` | `1.22 mm` (`3.1` perim) | `18°–33°` (`4.6×2.3 mm` slots) | `0°–45°` (`6.2×2.3 mm` slot) |
 
 - **Print settings:** `TPU 95A`, `0.4 mm` nozzle, `0.16 mm` layer height (`0.80 mm` flange = 5 layers), `3` wall loops, `100%` rectilinear infill, **no supports**.
 - **Camera screws:** **`M2×5` or `M2×6` button-head** (+ optional M2 washer) — `2.80 mm` total TPU thickness gives `2.2–3.2 mm` thread engagement.
