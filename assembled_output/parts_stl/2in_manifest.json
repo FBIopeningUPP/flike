@@ -3,24 +3,28 @@
   "cfg": {
     "name": "2in",
     "prop_in": 2.0,
-    "wheelbase": 101.5,
+    "wheelbase": 101.8,
     "t_bot": 3.0,
     "t_top": 2.0,
     "t_cam": 2.0,
-    "h_stack": 16.0,
+    "h_stack": 15.0,
     "cam_inner_gap": 14.2,
     "motor_bc": 9.0,
     "motor_hole_d": 2.2,
     "motor_shaft_d": 4.6,
     "arm_w": 5.0,
-    "pad_side_w": 7.9,
-    "pad_len_in": 7.8,
-    "pad_len_out": 11.3,
-    "tip_half_w": 3.2,
+    "pad_side_w": 7.7,
+    "pad_len_in": 7.2,
+    "pad_len_out": 11.0,
+    "tip_half_w": 2.7,
     "bumper_slot_offset": 7.1,
-    "bumper_slot_in_hw": 3.0,
-    "bumper_slot_out_hw": 1.4,
-    "bumper_slot_depth": 2.0,
+    "bumper_slot_in_hw": 2.5,
+    "bumper_slot_out_hw": 1.1,
+    "bumper_slot_depth": 1.8,
+    "motor_x": 37.5,
+    "motor_y": 34.4,
+    "arm_root_w": 6.2,
+    "arm_tip_w": 4.2,
     "has_20x20": false,
     "stack_hole_d": 2.2,
     "stack_20_hole_d": 2.2,
@@ -39,32 +43,32 @@
     "cam_y_rear_top": 20.6,
     "cam_tab_top_len": 4.8,
     "cam_pod_y_rear": 19.2,
-    "cam_pod_y_front": 52.6,
-    "cam_pivot_y": 38.6,
-    "cam_pivot_z": 15.4,
-    "cam_slot_tilt_deg": 20.0,
+    "cam_pod_y_front": 53.4,
+    "cam_pivot_y": 39.2,
+    "cam_pivot_z": 16.0,
+    "cam_slot_tilt_deg": 28.0,
     "tab_fit_clear": 0.12,
     "cam_z_bottom": -1.92,
-    "cam_z_top": 34.4,
+    "cam_z_top": 35.2,
     "spacer_up_yz": [
-      37.6,
-      30.2
+      35.8,
+      30.8
     ],
     "spacer_lo_yz": [
-      48.8,
-      4.8
+      49.4,
+      5.2
     ],
     "spacer_hole_d": 2.2,
     "buzzer_y": 26.0,
     "buzzer_d": 9.5,
-    "top_waist_hw": 7.8,
+    "top_waist_hw": 7.2,
     "top_front_notch_w": 4.4,
     "top_front_notch_d": 2.0,
     "antenna_y": -16.5,
     "antenna_hole_d": 4.0,
     "antenna_is_hex": false,
-    "arm_root_r": 3.4,
-    "corner_r": 1.3,
+    "arm_root_r": 3.2,
+    "corner_r": 1.1,
     "cutout_r": 0.8
   },
   "parts": [
@@ -77,7 +81,7 @@
         0.15,
         0.17
       ],
-      "volume_mm3": 6735.526704799172
+      "volume_mm3": 6634.67518225648
     },
     {
       "name": "top_plate",
@@ -88,7 +92,7 @@
         0.2,
         0.23
       ],
-      "volume_mm3": 1385.3957900857972
+      "volume_mm3": 1334.466791906288
     },
     {
       "name": "camera_side_plate_L",
@@ -99,7 +103,7 @@
         0.19,
         0.19
       ],
-      "volume_mm3": 1117.9753738125885
+      "volume_mm3": 1162.2704837247063
     },
     {
       "name": "camera_side_plate_R",
@@ -110,7 +114,7 @@
         0.19,
         0.19
       ],
-      "volume_mm3": 1117.9753738125885
+      "volume_mm3": 1162.2704837247063
     },
     {
       "name": "rear_standoff_L",
@@ -121,7 +125,7 @@
         0.3,
         0.34
       ],
-      "volume_mm3": 149.28848289858692
+      "volume_mm3": 139.95795271742523
     },
     {
       "name": "screw_rear_top_L",
@@ -154,7 +158,7 @@
         0.3,
         0.34
       ],
-      "volume_mm3": 149.28848289858698
+      "volume_mm3": 139.95795271742523
     },
     {
       "name": "screw_rear_top_R",
@@ -198,7 +202,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.33575454963608
+      "volume_mm3": 26.335754549636075
     },
     {
       "name": "screw_spacer_upper_L",
@@ -220,7 +224,7 @@
         0.3,
         0.34
       ],
-      "volume_mm3": 149.8916686880762
+      "volume_mm3": 149.89166868807615
     },
     {
       "name": "screw_spacer_lower_R",
@@ -242,7 +246,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.335754549636082
+      "volume_mm3": 26.33575454963608
     },
     {
       "name": "camera_gummie_L",
@@ -253,7 +257,7 @@
         0.56,
         0.06
       ],
-      "volume_mm3": 314.3784375352148
+      "volume_mm3": 314.37843753521463
     },
     {
       "name": "camera_gummie_R",
@@ -264,7 +268,7 @@
         0.56,
         0.06
       ],
-      "volume_mm3": 314.2214288975087
+      "volume_mm3": 314.2258678252661
     }
   ]
 }

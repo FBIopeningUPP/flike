@@ -297,11 +297,11 @@ class FrameConfig:
     h_stack: float                 # rear standoff height (mm)
     cam_inner_gap: float           # gap between inner faces of side plates (mm)
 
-    # Motor pattern
+    # Motor pattern (Squished-X via motor_x / motor_y + tapered blade arms!)
     motor_bc: float                # bolt circle diameter (mm)
     motor_hole_d: float            # M2 clearance (mm)
     motor_shaft_d: float           # center shaft hole (mm)
-    arm_w: float                   # straight arm width (mm)
+    arm_w: float                   # nominal arm width (mm)
     pad_side_w: float              # motor pad half-width at bolt circle (mm)
     pad_len_in: float              # motor center to arm-pad taper start (mm)
     pad_len_out: float             # motor center to flat/rounded tip (mm)
@@ -310,6 +310,10 @@ class FrameConfig:
     bumper_slot_in_hw: float       # inner edge half-width of D/trapezoid slot
     bumper_slot_out_hw: float      # outer edge half-width
     bumper_slot_depth: float       # radial depth of slot
+    motor_x: float                 # Squished-X half-width motor X (mm)
+    motor_y: float                 # Squished-X half-length motor Y (mm)
+    arm_root_w: float              # Tapered blade arm root width (mm)
+    arm_tip_w: float               # Tapered blade arm tip width (mm)
 
     # Stack patterns
     has_20x20: bool
@@ -371,26 +375,30 @@ def make_2in_config() -> FrameConfig:
     return FrameConfig(
         name="2in",
         prop_in=2.0,
-        wheelbase=101.5,               # Tight ~100 mm True-X w/ 2.0 mm cam plates (+1.39 mm prop->cam CF!)
+        wheelbase=101.8,               # ~9% Squished-X (75 x 68.8 mm -> prop->cam CF = +3.00 mm!)
         t_bot=3.0,                     # 3.0 mm bottom plate (tank acro strength!)
         t_top=2.0,                     # 2.0 mm top plate (SAME sheet as camera plates!)
         t_cam=2.0,                     # 2.0 mm camera plates (SAME sheet as top plate!)
-        h_stack=16.0,                  # fits AIO + O4 Lite / Pro32 Nano / Race V3 + ELRS RX
+        h_stack=15.0,                  # slammed 15 mm stack (M2x15 standoffs, lower CG, meaner pod stance!)
         cam_inner_gap=14.2,
 
-        # 1103 motor, 9 mm M2 pattern (slim arms, clean pad walls!)
+        # 1204 / 1203 motor, 9 mm M2 pattern, tapered blade arms + skeletal chevron pads!
         motor_bc=9.0,
         motor_hole_d=2.2,
         motor_shaft_d=4.6,
         arm_w=5.0,
-        pad_side_w=7.9,
-        pad_len_in=7.8,
-        pad_len_out=11.3,
-        tip_half_w=3.2,
+        motor_x=37.5,
+        motor_y=34.4,
+        arm_root_w=6.2,
+        arm_tip_w=4.2,
+        pad_side_w=7.7,
+        pad_len_in=7.2,
+        pad_len_out=11.0,
+        tip_half_w=2.7,
         bumper_slot_offset=7.1,
-        bumper_slot_in_hw=3.0,
-        bumper_slot_out_hw=1.4,
-        bumper_slot_depth=2.0,
+        bumper_slot_in_hw=2.5,
+        bumper_slot_out_hw=1.1,
+        bumper_slot_depth=1.8,
 
         has_20x20=False,
         stack_hole_d=2.2,
@@ -402,7 +410,7 @@ def make_2in_config() -> FrameConfig:
         strap_w=2.4,
         strap_x=5.6,
 
-        # Rear standoffs moved closer together & thicker ears (hole->edge >= 1.85 mm!)
+        # Rear standoffs tucked tight (hole->edge >= 1.70 mm, prop->ear = +3.80 mm!)
         rear_so_x=6.80,
         rear_so_y=-21.5,
         so_hole_d=2.2,
@@ -410,38 +418,37 @@ def make_2in_config() -> FrameConfig:
         rear_hole_y=-22.2,
         rear_hole_d=4.4,
 
-        # Forward camera pod: clears O4 Lite 0-40 deg tilt vs top plate & both spacers!
+        # Forward camera pod: 28° acro freestyle tilt bias (clears O4 & Nano 20-45°!)
         cam_y_rear_bot=21.8,
         cam_tab_bot_len=5.2,
         cam_y_rear_top=20.6,
         cam_tab_top_len=4.8,
         cam_pod_y_rear=19.2,
-        # Sexy swept predator-fang acro pod (wide 40° FOV + razor-sharp twin horns!)
-        cam_pod_y_front=52.6,
-        cam_pivot_y=38.6,
-        cam_pivot_z=15.4,
-        cam_slot_tilt_deg=20.0,
+        cam_pod_y_front=53.4,
+        cam_pivot_y=39.2,
+        cam_pivot_z=16.0,
+        cam_slot_tilt_deg=28.0,
         tab_fit_clear=0.12,
 
         cam_z_bottom=-1.92,
-        cam_z_top=34.4,
-        spacer_up_yz=(37.6, 30.2),
-        spacer_lo_yz=(48.8, 4.8),
+        cam_z_top=35.2,
+        spacer_up_yz=(35.8, 30.8),
+        spacer_lo_yz=(49.4, 5.2),
         spacer_hole_d=2.2,
 
         buzzer_y=26.0,
         buzzer_d=9.5,
 
-        # Shorter & slimmer top plate w/ editable rear antenna hole
-        top_waist_hw=7.8,
+        # Stealth faceted wasp-waist top plate w/ crisp V-tail spoiler
+        top_waist_hw=7.2,
         top_front_notch_w=4.4,
         top_front_notch_d=2.0,
         antenna_y=-16.5,
         antenna_hole_d=4.0,            # exact 4.0 mm for 3-4 mm antenna tube (editable!)
         antenna_is_hex=False,
 
-        arm_root_r=3.4,
-        corner_r=1.3,
+        arm_root_r=3.2,
+        corner_r=1.1,
         cutout_r=0.8,
     )
 
@@ -450,26 +457,30 @@ def make_35in_config() -> FrameConfig:
     return FrameConfig(
         name="3.5in",
         prop_in=3.5,
-        wheelbase=166.0,               # 166 mm True-X for full-size 19 mm cam (prop->cam carbon = +2.64 mm!)
+        wheelbase=166.0,               # ~9% Squished-X (122.4 x 112.2 mm -> prop->cam CF = +5.15 mm!)
         t_bot=4.0,
         t_top=2.0,
         t_cam=2.0,
-        h_stack=21.0,                  # fits 19x19 cam + 20x20/25.5 stack + HDZero Race V3 / O4 Lite / Pro32 + ELRS
+        h_stack=15.0,                  # slammed 15 mm stack (M2x15 standoffs, fits AIO + HDZero/O4 + ELRS!)
         cam_inner_gap=19.2,            # full-size 19.0 mm micro camera + 0.2 mm slip fit (14 mm O4 Lite via spacer)
 
-        # 2004 motor, 12 mm M2 pattern
+        # Single 12x12 mm M2 pattern (GEPRC SPEEDX2 1804 / T-Motor P1804) + tapered blade arms!
         motor_bc=12.0,
         motor_hole_d=2.2,
         motor_shaft_d=5.8,
         arm_w=7.6,
-        pad_side_w=9.4,
-        pad_len_in=10.2,
-        pad_len_out=13.6,
-        tip_half_w=3.6,
+        motor_x=61.2,
+        motor_y=56.1,
+        arm_root_w=9.4,
+        arm_tip_w=6.4,
+        pad_side_w=9.1,
+        pad_len_in=9.2,
+        pad_len_out=12.8,
+        tip_half_w=3.2,
         bumper_slot_offset=8.6,
-        bumper_slot_in_hw=4.0,
-        bumper_slot_out_hw=1.8,
-        bumper_slot_depth=2.8,
+        bumper_slot_in_hw=3.3,
+        bumper_slot_out_hw=1.4,
+        bumper_slot_depth=2.4,
 
         has_20x20=True,
         stack_hole_d=2.2,              # 25.5x25.5 M2 (45° diamond)
@@ -489,38 +500,37 @@ def make_35in_config() -> FrameConfig:
         rear_hole_y=-23.6,
         rear_hole_d=4.4,
 
-        # Forward camera pod: same swept predator-fang style scaled for 19x19 mm full-size camera
+        # Forward camera pod: 28° acro freestyle tilt bias (clears 19x19 & O4 Lite 20-45°!)
         cam_y_rear_bot=22.4,
         cam_tab_bot_len=5.8,
         cam_y_rear_top=21.2,
         cam_tab_top_len=5.6,
         cam_pod_y_rear=19.8,
-        # Sexy swept predator-fang acro pod (wide 40° FOV + razor-sharp twin horns!)
-        cam_pod_y_front=57.0,
-        cam_pivot_y=41.2,
-        cam_pivot_z=18.6,
-        cam_slot_tilt_deg=20.0,
+        cam_pod_y_front=58.2,
+        cam_pivot_y=42.4,
+        cam_pivot_z=18.4,
+        cam_slot_tilt_deg=28.0,
         tab_fit_clear=0.12,
 
         cam_z_bottom=-1.92,
-        cam_z_top=39.4,
-        spacer_up_yz=(40.2, 34.6),
-        spacer_lo_yz=(52.2, 6.2),
+        cam_z_top=39.0,
+        spacer_up_yz=(38.8, 34.4),
+        spacer_lo_yz=(53.8, 6.2),
         spacer_hole_d=2.2,
 
         buzzer_y=26.0,
         buzzer_d=9.5,
 
-        # Widened top plate matching 19.2 mm camera pod nose w/ clear rear antenna exit
-        top_waist_hw=10.6,
+        # Stealth faceted wasp-waist top plate matching 19.2 mm nose w/ clear rear antenna exit
+        top_waist_hw=9.8,
         top_front_notch_w=5.2,
         top_front_notch_d=2.2,
         antenna_y=-19.0,
         antenna_hole_d=6.2,            # editable: clear exit for SMA / lollipop / tube mount (mm)
         antenna_is_hex=False,
 
-        arm_root_r=4.2,
-        corner_r=1.7,
+        arm_root_r=3.9,
+        corner_r=1.3,
         cutout_r=0.9,
     )
 
@@ -540,9 +550,13 @@ def build_bottom_plate(cfg: FrameConfig):
         for native HDZero Race V3 / 20x20 stack mounting with ~zero extra weight!
       - Large rear circular lightening/cap hole & front 9.5 mm circular buzzer hole
     """
-    s = cfg.wheelbase / (2.0 * math.sqrt(2.0))  # motor X & Y magnitude
-    rail_in_x = cfg.cam_inner_gap / 2.0        # 7.10 mm
-    rail_out_x = rail_in_x + cfg.t_cam         # lateral tab outer tip (flush w/ cam outer face)
+    s = cfg.wheelbase / (2.0 * math.sqrt(2.0))
+    mx = cfg.motor_x if cfg.motor_x > 0 else s
+    my = cfg.motor_y if cfg.motor_y > 0 else s
+    hw_root = (cfg.arm_root_w if cfg.arm_root_w > 0 else cfg.arm_w) / 2.0
+    hw_tip = (cfg.arm_tip_w if cfg.arm_tip_w > 0 else cfg.arm_w) / 2.0
+    rail_in_x = cfg.cam_inner_gap / 2.0
+    rail_out_x = rail_in_x + cfg.t_cam
     is_35 = cfg.name == "3.5in"
     r_255 = 25.5 / math.sqrt(2.0)              # 18.0312 mm
 
@@ -552,32 +566,29 @@ def build_bottom_plate(cfg: FrameConfig):
     rear_y = cfg.rear_so_y - cfg.so_ear_r
 
     def arm_pts_ccw(sx: float, sy: float) -> List[Tuple[Pt, float]]:
-        mc = np.array([sx * s, sy * s])
+        mc = np.array([sx * mx, sy * my])
         u = unit(mc)
         n = np.array([-u[1], u[0]])  # CCW perpendicular
-        hw = cfg.arm_w / 2.0
-        p_in_r  = mc - u * cfg.pad_len_in  - n * hw
+        # Tapered blade arm flares razor-thin into sharp faceted skeletal chevron motor pad!
+        p_in_r  = mc - u * cfg.pad_len_in  - n * hw_tip
         p_sd_r  = mc - n * cfg.pad_side_w
         p_tp_r  = mc + u * cfg.pad_len_out - n * cfg.tip_half_w
         p_tp_l  = mc + u * cfg.pad_len_out + n * cfg.tip_half_w
         p_sd_l  = mc + n * cfg.pad_side_w
-        p_in_l  = mc - u * cfg.pad_len_in  + n * hw
+        p_in_l  = mc - u * cfg.pad_len_in  + n * hw_tip
         return [
-            (tuple(p_in_r), cfg.arm_root_r * 1.1),
-            (tuple(p_sd_r), cfg.corner_r * 1.6),
-            (tuple(p_tp_r), cfg.corner_r * 1.3),
-            (tuple(p_tp_l), cfg.corner_r * 1.3),
-            (tuple(p_sd_l), cfg.corner_r * 1.6),
-            (tuple(p_in_l), cfg.arm_root_r * 1.1),
+            (tuple(p_in_r), cfg.arm_root_r * 0.95),
+            (tuple(p_sd_r), cfg.corner_r * 1.15),
+            (tuple(p_tp_r), cfg.corner_r * 1.05),
+            (tuple(p_tp_l), cfg.corner_r * 1.05),
+            (tuple(p_sd_l), cfg.corner_r * 1.15),
+            (tuple(p_in_l), cfg.arm_root_r * 0.95),
         ]
 
-    hw = cfg.arm_w / 2.0
-    sqrt2_inv = 1.0 / math.sqrt(2.0)
-
     def diag_pt(sx: float, sy: float, dist: float, side_sign: float) -> Pt:
-        u = np.array([sx * sqrt2_inv, sy * sqrt2_inv])
+        u = unit(np.array([sx * mx, sy * my]))
         n = np.array([-u[1], u[0]])
-        return tuple(u * dist + n * (side_sign * hw))
+        return tuple(u * dist + n * (side_sign * hw_root))
 
     # Minimalist triangular side ear holding (±18.0312, 0) AIO hole:
     # Inner arm-root crotch sits close to the spine so NO bulky side plate exists!
@@ -645,7 +656,7 @@ def build_bottom_plate(cfg: FrameConfig):
     # + center shaft hole + outboard D-trapezoid bumper/weight-relief cutout
     for sx in (1, -1):
         for sy in (1, -1):
-            mc = np.array([sx * s, sy * s])
+            mc = np.array([sx * mx, sy * my])
             u = unit(mc)
             n = np.array([-u[1], u[0]])
             holes.append((tuple(mc), cfg.motor_shaft_d / 2.0))
@@ -777,19 +788,19 @@ def build_top_plate(cfg: FrameConfig):
     else:
         holes.append(((0.0, cfg.antenna_y), cfg.antenna_hole_d / 2.0))
 
-    # Ultra-airy raked skeletonized top plate cutouts (echoing the pod's 22° rake!)
+    # Stealth sharp V-raked skeletonized top plate cutouts (echoing the 28° acro pod!)
     if not is_35:
         rows = [
-            (-9.8, -6.8, -2.4,  0.4, 1.3, 5.1),
-            ( 1.8,  4.6,  8.8, 11.4, 1.3, 5.2),
+            (-9.6, -6.2, -2.0,  1.2, 1.15, 4.7),
+            ( 2.4,  5.6,  9.2, 12.2, 1.15, 4.8),
         ]
-        front_row = (13.4, 14.6, 17.8, 17.8, 1.4, 4.2)
+        front_row = (13.8, 15.2, 18.0, 18.0, 1.3, 4.0)
     else:
         rows = [
-            (-12.0, -8.4, -2.6,  0.8, 1.4, 7.2),
-            (  2.0,  5.2, 10.6, 13.4, 1.4, 7.6),
+            (-11.8, -7.8, -2.2,  1.6, 1.3, 6.8),
+            (  2.6,  6.2, 11.0, 14.0, 1.3, 7.2),
         ]
-        front_row = (15.2, 16.4, 18.8, 18.8, 1.5, 5.6)
+        front_row = (15.4, 16.8, 19.0, 19.0, 1.4, 5.4)
 
     for (yr_in, yr_out, yf_in, yf_out, x_in, x_out) in rows + [front_row]:
         for sx in (1, -1):
@@ -1115,10 +1126,10 @@ def draw_plate_ax(ax, outer, cutouts, holes, color="#1f2937", edge="#111827", ti
         ax.add_patch(mpatches.Circle((hx, hy), r, facecolor="white", edgecolor="#dc2626", linewidth=0.8, zorder=4))
 
     if show_props:
-        prop_r, s = show_props
+        prop_r, sx_m, sy_m = show_props
         for sx in (1, -1):
             for sy in (1, -1):
-                ax.add_patch(mpatches.Circle((sx * s, sy * s), prop_r, facecolor="#38bdf8", edgecolor="#0284c7",
+                ax.add_patch(mpatches.Circle((sx * sx_m, sy * sy_m), prop_r, facecolor="#38bdf8", edgecolor="#0284c7",
                                              linewidth=1.0, linestyle="--", alpha=0.14, zorder=1))
     if cam_overlay:
         inner_x, outer_x, y1, y2 = cam_overlay
@@ -1132,11 +1143,11 @@ def draw_plate_ax(ax, outer, cutouts, holes, color="#1f2937", edge="#111827", ti
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
     if show_props:
-        prop_r, s = show_props
-        min_x = min(min_x, -s - prop_r)
-        max_x = max(max_x, s + prop_r)
-        min_y = min(min_y, -s - prop_r)
-        max_y = max(max_y, s + prop_r)
+        prop_r, sx_m, sy_m = show_props
+        min_x = min(min_x, -sx_m - prop_r)
+        max_x = max(max_x, sx_m + prop_r)
+        min_y = min(min_y, -sy_m - prop_r)
+        max_y = max(max_y, sy_m + prop_r)
     if cam_overlay:
         _, _, y1, y2 = cam_overlay
         min_y = min(min_y, y1)
@@ -1349,6 +1360,8 @@ def render_gummies_spec_sheet(frames_data: list, out_path: str):
 def render_frame_preview(cfg: FrameConfig, bot, top, cam, total_carbon_g: float, out_path: str):
     fig, axes = plt.subplots(1, 3, figsize=(17, 6.2), dpi=160)
     s = cfg.wheelbase / (2.0 * math.sqrt(2.0))
+    mx = cfg.motor_x if cfg.motor_x > 0 else s
+    my = cfg.motor_y if cfg.motor_y > 0 else s
     prop_r = cfg.prop_in * 25.4 / 2.0
     rail_in = cfg.cam_inner_gap / 2.0
     rail_out = rail_in + cfg.t_cam
@@ -1356,39 +1369,37 @@ def render_frame_preview(cfg: FrameConfig, bot, top, cam, total_carbon_g: float,
     draw_plate_ax(
         axes[0], *bot,
         color="#263140",
-        title=f"{cfg.name} Bottom Plate ({cfg.t_bot} mm)\n{cfg.wheelbase:.0f} mm True-X | Est. Total CF: {total_carbon_g:.1f} g",
-        show_props=(prop_r, s),
+        title=f"{cfg.name} Bottom Plate ({cfg.t_bot} mm)\n{cfg.wheelbase:.1f} mm Squished-X | Est. Total CF: {total_carbon_g:.1f} g",
+        show_props=(prop_r, mx, my),
         cam_overlay=(rail_in, rail_out, cfg.cam_pod_y_rear, cfg.cam_pod_y_front),
     )
     # Mark exact clearances on bottom plate view
-    cam_gap = s - rail_out - prop_r
-    axes[0].text(0, -s - prop_r * 0.12, f"Prop->Cam gap: +{cam_gap:.2f} mm", ha="center", va="top",
+    cam_gap = mx - rail_out - prop_r
+    axes[0].text(0, -my - prop_r * 0.12, f"Prop->Cam gap: +{cam_gap:.2f} mm", ha="center", va="top",
                  fontsize=8, color="#0369a1", fontweight="bold")
 
     draw_plate_ax(
         axes[1], *top,
         color="#3f2f3d",
-        title=f"{cfg.name} Top Plate ({cfg.t_top} mm)\nFront tab lock + Ø{cfg.antenna_hole_d:.1f} mm rear antenna",
-        show_props=(prop_r, s),
+        title=f"{cfg.name} Top Plate ({cfg.t_top} mm)\n15 mm slam + Ø{cfg.antenna_hole_d:.1f} mm rear antenna",
+        show_props=(prop_r, mx, my),
         cam_overlay=(rail_in, rail_out, cfg.cam_pod_y_rear, cfg.cam_pod_y_front),
     )
-    # True minimum Euclidean distance from rear motor (s, -s) to rear top-plate ear bbox
-    # (center (rear_so_x, rear_so_y), radius so_ear_r)
-    rear_gap = math.hypot(s - cfg.rear_so_x, (-s) - cfg.rear_so_y) - cfg.so_ear_r - prop_r
+    rear_gap = math.hypot(mx - cfg.rear_so_x, (-my) - cfg.rear_so_y) - cfg.so_ear_r - prop_r
     axes[1].text(0, cfg.rear_so_y - 10, f"Rear top ear->Prop: {rear_gap:+.2f} mm", ha="center", fontsize=8,
                  color="#0369a1", fontweight="bold")
 
     draw_plate_ax(
         axes[2], *cam,
         color="#1f3b3a",
-        title=f"{cfg.name} Camera Side Plate ({cfg.t_cam} mm, x2)\nHollow TPU-gummie window + visor notch",
+        title=f"{cfg.name} Camera Side Plate ({cfg.t_cam} mm, x2)\n{cfg.cam_slot_tilt_deg:.0f}° acro pod + triple-pill TPU",
     )
-    # Overlay O4 Lite camera adapter (11 mm deep x 20 mm tall + lens stub) at 0, 20, and 40 deg!
+    # Overlay O4 Lite camera adapter (11 mm deep x 20 mm tall + lens stub) at 20, 28, and 45 deg!
     cx, cy = cfg.cam_pivot_y, cfg.cam_pivot_z
     for tilt_deg, color, ls, lbl in (
-        (0.0,  "#2563eb", "-",  "O4 Lite @ 0°"),
-        (20.0, "#f59e0b", "--", "O4 Lite @ 20°"),
-        (40.0, "#ef4444", ":",  "O4 Lite @ 40°"),
+        (20.0, "#2563eb", "-",  "O4 Lite @ 20°"),
+        (28.0, "#f59e0b", "--", "O4 Lite @ 28°"),
+        (45.0, "#ef4444", ":",  "O4 Lite @ 45°"),
     ):
         ang = math.radians(tilt_deg)
         ca, sa = math.cos(ang), math.sin(ang)
@@ -1404,17 +1415,17 @@ def render_frame_preview(cfg: FrameConfig, bot, top, cam, total_carbon_g: float,
             axes[2].add_patch(mpatches.Circle((cx - d * sa, cy + d * ca), 0.72,
                                               facecolor=color, edgecolor="white", linewidth=0.5, zorder=7))
 
-    # Full-size 19x19 mm Micro camera overlay on 3.5" (@ 20°)
+    # Full-size 19x19 mm Micro camera overlay on 3.5" (@ 28°)
     if cfg.name == "3.5in":
         m_corners = [(-9.5, -9.5), (9.5, -9.5), (9.5, 9.5), (-9.5, 9.5)]
-        m_rot = [(cx + rotate_pt(p, 20.0)[0], cy + rotate_pt(p, 20.0)[1]) for p in m_corners]
+        m_rot = [(cx + rotate_pt(p, cfg.cam_slot_tilt_deg)[0], cy + rotate_pt(p, cfg.cam_slot_tilt_deg)[1]) for p in m_corners]
         axes[2].add_patch(mpatches.Polygon(m_rot, closed=True, facecolor="none", edgecolor="#9333ea",
                                            linewidth=1.35, linestyle=(0, (5, 2, 1, 2)), zorder=6,
-                                           label="Micro 19x19 @ 20°"))
+                                           label=f"Micro 19x19 @ {cfg.cam_slot_tilt_deg:.0f}°"))
 
-    # Analog nano camera proxy (14x14 mm centered on pivot @ 20°)
+    # Analog nano camera proxy (14x14 mm centered on pivot @ tilt)
     a_corners = [(-6.0, -7.0), (6.0, -7.0), (6.0, 7.0), (-6.0, 7.0)]
-    a_rot = [(cx + rotate_pt(p, 20.0)[0], cy + rotate_pt(p, 20.0)[1]) for p in a_corners]
+    a_rot = [(cx + rotate_pt(p, cfg.cam_slot_tilt_deg)[0], cy + rotate_pt(p, cfg.cam_slot_tilt_deg)[1]) for p in a_corners]
     axes[2].add_patch(mpatches.Polygon(a_rot, closed=True, facecolor="none", edgecolor="#22c55e",
                                        linewidth=1.2, linestyle="-.", zorder=6, label="Analog Nano 14mm"))
     # Show top & bottom plate edges intersecting the side plate tabs!

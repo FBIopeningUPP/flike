@@ -1,18 +1,18 @@
 # Flike
 
-Lightweight, predator-fang True-X acro freestyle FPV frames in **2-inch** and **3.5-inch** sizes — fully parametric in Python, exported to 1:1 mm CNC DXFs, FreeCAD STEP/FCStd assemblies, Blender EEVEE renders, and support-free 3D-printable TPU 95A camera pod gummies.
+Lightweight, slammed **`15 mm` Squished-X** acro freestyle FPV frames in **2-inch** and **3.5-inch** sizes — tapered blade arms, chamfered chevron motor pads, reference-matched predator-fang camera pods (`28°` high-acro bias), and support-free 3D-printable TPU 95A triple-pill camera gummies.
 
-| Flike 2" (`101.5 mm` True-X) | Flike 3.5" (`166.0 mm` True-X) |
+| Flike 2" (`101.8 mm` Squished-X, `16.26 g` CF) | Flike 3.5" (`166.0 mm` Squished-X, `32.69 g` CF) |
 | :---: | :---: |
 | ![Flike 2" 3D render](assembled_output/previews/2in_3d_blender_preview.png) | ![Flike 3.5" 3D render](assembled_output/previews/3.5in_3d_blender_preview.png) |
 
 ## Highlights
 
-- **Ultra-minimalist skeletonized bottom plate** with slender arms, centered battery strap slots flanking the spine, and triangular side AIO ears with lightening cutouts (no zip-tie slots).
-- **Captive interlocking predator-fang camera pod** with tab-and-slot mortise locks into both top and bottom plates, twin forward-jutting brow/chin horns, deep concave visor notch, and dual cross spacers.
-- **Mirror-matched, support-free TPU 95A camera pod gummies** (`0.10 mm/side` slip fit, flush inner wall, `0.80 mm` outer flange, `0.35×45°` lead-in chamfer, `≥ 1.25 mm` minimum wall around every M2 slot).
-- **Single-sheet simplicity on 2"**: top plate and camera side plates cut from the exact same `2.0 mm` CF sheet (`3.0 mm` bottom).
-- **Full-size `19×19 mm` camera support on 3.5"** (`19.2 mm` inner gap) alongside **DJI O4 Lite** (with `2.5 mm` side spacers), **HDZero Race V3**, **TBS Unify Pro32 Nano**, and **ELRS Nano RX**.
+- **Slammed `15 mm` Squished-X (`~9%`) acro chassis** with tapered blade arms (muscular root, razor-thin tip) and chamfered chevron motor pads for lower CG, locked-in pitch dives, and minimal rotational inertia.
+- **Captive interlocking predator-fang camera pod (`28°` freestyle bias)** with `45°` CNC dogbone mortise slots into both top and bottom plates, compact angular brow beak, fastback roof, and dual cross spacers.
+- **Mirror-matched, support-free TPU 95A triple-pill camera gummies** (`0.10 mm/side` slip fit, flush inner wall, `0.80 mm` outer flange, `0.35×45°` lead-in chamfer, `3.1–3.6` perimeters around every M2 slot).
+- **Single-sheet simplicity on 2"**: top plate and camera side plates share the exact same `2.0 mm` CF sheet (`3.0 mm` bottom).
+- **Single `12×12 mm` M2 motor pattern & full-size `19×19 mm` camera support on 3.5"** (`19.2 mm` inner gap) alongside **DJI O4 Lite** (with `2.5 mm` side spacers), **HDZero Race V3**, **TBS Unify Pro32 Nano**, and **ELRS Nano RX**.
 - **Single source of truth**: [generate_frames_dxf.py](generate_frames_dxf.py) writes DXFs, previews, and `dxf_output/frames_geometry.json`, which feeds directly into FreeCAD and Blender.
 
 ---
@@ -21,23 +21,24 @@ Lightweight, predator-fang True-X acro freestyle FPV frames in **2-inch** and **
 
 | Spec | Flike 2" | Flike 3.5" |
 | --- | --- | --- |
-| **Geometry** | `101.5 mm` True-X | `166.0 mm` True-X |
+| **Geometry** | `101.8 mm` Squished-X (`75.0 × 68.8 mm`) | `166.0 mm` Squished-X (`122.4 × 112.2 mm`) |
 | **Carbon plates** (`3K matte`, `1.58 g/cm³`) | `3.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 | `4.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 |
-| **Carbon weight (B-Rep = DXF)** | **`16.36 g`** (`10.64` + `2.19` + `3.53`) | **`32.77 g`** (`25.30` + `3.04` + `4.44`) |
+| **Carbon weight (B-Rep = DXF)** | **`16.26 g`** (`10.49` + `2.11` + `3.67`) | **`32.69 g`** (`25.10` + `2.91` + `4.69`) |
 | **TPU gummies ×2 (`TPU 95A`, `1.21 g/cm³`)** | **`0.76 g`** (`0.38 g` ea) | **`0.85 g`** (`0.42 g` ea) |
-| **Stack height (`h_stack`)** | `16.0 mm` *(slimmest practical: `15 mm`)* | `21.0 mm` *(slimmest practical: `15 mm`)* |
+| **Tapered blade arms** | `6.2 mm` root → `4.2 mm` tip | `9.4 mm` root → `6.4 mm` tip |
+| **Stack height (`h_stack`)** | **`15.0 mm`** *(slammed `M2×15` standoffs)* | **`15.0 mm`** *(slammed `M2×15` standoffs)* |
 | **Stack mounting** | `25.5×25.5 mm` 45° diamond (`M2`) | `25.5×25.5 mm` (`M2`) + `20×20 mm` (`M3`) |
-| **Motor mounting** | `9×9 mm` (`M2`, `Ø4.6 mm` shaft hole) | `12×12 mm` (`M2`, `Ø5.8 mm` shaft hole) |
+| **Motor mounting** | `9×9 mm` (`M2`, `Ø4.6 mm` shaft hole) | **`12×12 mm`** single pattern (`M2`, `Ø5.8 mm`) |
 | **Camera bay inner gap** | `14.2 mm` (`14 mm` O4 Lite / Nano) | `19.2 mm` (`19×19` Micro; O4 Lite w/ `2.5 mm` spacers) |
-| **Rear standoffs** | `M2×16 mm` @ `(±6.80, -21.5 mm)` | `M2×21 mm` @ `(±10.60, -24.5 mm)` |
+| **Rear standoffs** | `M2×15 mm` @ `(±6.80, -21.5 mm)` | `M2×15 mm` @ `(±10.60, -24.5 mm)` |
 | **Front cross spacers** | `14.2 mm` *(or `14 mm` + `0.1 mm` shims)* | `19.2 mm` *(or `19 mm` + `0.1 mm` shims)* |
 | **Rear top-plate antenna hole** | `Ø4.0 mm` | `Ø6.2 mm` |
 | **Battery strap slot** | `10 mm` strap (centered spine) | `15 mm` strap (`+1.05 mm` clear of M3 heads) |
-| **Prop → prop tip clearance** | `+20.97 mm` | `+28.48 mm` |
-| **Prop → cam CF / TPU flange / rear ear** | `+1.39` / `+0.59` / **`+2.95 mm`** | `+2.64` / `+1.84` / **`+10.25 mm`** |
-| **Unobstructed lens FOV @ `40°` tilt** | **`±56.3°`** vertical *(brow)* | **`±65.8°`** vertical *(brow)* |
-| **O4 Lite tilt clearance (`0° / 20° / 40°`)** | Top `≥ +1.56 mm`, spacers `≥ +1.21 mm` | Top `≥ +3.42 mm`, spacers `≥ +2.76 mm` |
-| **Nano / 19×19 clearance (`0° / 20° / 40°`)** | Top `≥ +3.74 mm`, spacers `≥ +3.25 mm` | Top `≥ +1.25 mm`, spacers `≥ +1.00 mm` |
+| **Prop → prop clearance (`X / Y`)** | `+24.20` / `+18.00 mm` | `+33.50` / `+23.30 mm` |
+| **Prop → cam CF / TPU flange / rear ear** | **`+3.00`** / `+2.20` / **`+3.80 mm`** | **`+5.15`** / `+4.35` / **`+10.91 mm`** |
+| **Unobstructed lens FOV @ `45°` tilt** | **`±74.2°`** *(up spacer; brow behind lens)* | **Completely clear (`±999°`)** |
+| **O4 Lite tilt clearance (`20° / 28° / 45°`)** | Top `≥ +1.84 mm`, spacers `≥ +1.66 mm` | Top `≥ +3.49 mm`, spacers `≥ +3.06 mm` |
+| **Nano / 19×19 clearance (`20° / 28° / 45°`)** | Top `≥ +3.83 mm`, spacers `≥ +4.22 mm` | Top `≥ +1.14 mm`, spacers `≥ +2.36 mm` |
 | **CNC endmill compatibility** | `Ø1.5 mm` (`45°` dogbone mortises, `1.6 mm` vent) | `Ø1.5 mm` (`45°` dogbone mortises, `1.6–1.8 mm` slots) |
 
 ---
@@ -59,12 +60,12 @@ All DXFs are strict 1:1 mm closed `LWPOLYLINE` loops with true arc fillets on la
 
 ![TPU camera gummies engineering spec](dxf_output/previews/camera_gummies_spec.png)
 
-Print-ready STLs sit **outer retention flange flat on `Z = 0`** — zero overhangs, zero bridges, zero supports required. Left and right parts are mirrored to match the `20°` zigzag window.
+Print-ready STLs sit **outer retention flange flat on `Z = 0`** — zero overhangs, zero bridges, zero supports required. Left and right parts are mirrored to match the `28°` acro zigzag window.
 
 | File | Size (L × W × H) | Min Neck Wall | O4 Lite Tilt Range | Single-Screw Cam Tilt |
 | --- | --- | --- | --- | --- |
-| [`2in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/2in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/2in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/2in_camera_gummie_R_print_flat.stl)) | `15.07 × 21.48 × 2.80 mm` | `1.26 mm` (`3.1` perim) | `19°–30°` (`4.0×2.3 mm` slots) | `0°–45°` (`5.4×2.3 mm` slot) |
-| [`3.5in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_R_print_flat.stl)) | `15.93 × 22.11 × 2.80 mm` | `1.22 mm` (`3.1` perim) | `18°–33°` (`4.6×2.3 mm` slots) | `0°–45°` (`6.2×2.3 mm` slot) |
+| [`2in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/2in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/2in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/2in_camera_gummie_R_print_flat.stl)) | `16.81 × 20.64 × 2.80 mm` | `1.26 mm` (`3.1` perim) | `27°–39°` (`4.0×2.3 mm` slots) | `0°–45°` (`5.4×2.3 mm` slot) |
+| [`3.5in_camera_gummie_pair_print_flat.stl`](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_pair_print_flat.stl) ([L](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_L_print_flat.stl) / [R](assembled_output/parts_stl/print_ready/3.5in_camera_gummie_R_print_flat.stl)) | `17.66 × 21.25 × 2.80 mm` | `1.22 mm` (`3.1` perim) | `26°–42°` (`4.6×2.3 mm` slots) | `0°–45°` (`6.2×2.3 mm` slot) |
 
 - **Print settings:** `TPU 95A`, `0.4 mm` nozzle, `0.16 mm` layer height (`0.80 mm` flange = 5 layers), `3` wall loops, `100%` rectilinear infill, **no supports**.
 - **Camera screws:** **`M2×5` or `M2×6` button-head** (+ optional M2 washer) — `2.80 mm` total TPU thickness gives `2.2–3.2 mm` thread engagement.
@@ -74,7 +75,7 @@ Print-ready STLs sit **outer retention flange flat on `Z = 0`** — zero overhan
 
 ## Hardware BOM (Per Frame)
 
-- **2×** Rear M2 standoffs: `16 mm` (2") / `21 mm` (3.5")
+- **2×** Rear M2 standoffs: **`15 mm`** (both 2" and 3.5")
 - **2×** Front M2 cross spacers (`OD 4.0 mm`): `14.2 mm` (2") / `19.2 mm` (3.5") *(or standard `14 mm` / `19 mm` + `0.1 mm` M2 shim per side)*
 - **2×** Rear **bottom** M2 screws: **`M2×6`** (2", `3 mm` CF) / **`M2×8`** (3.5", `4 mm` CF)
 - **6×** `M2×5` button-head screws (2× rear top + 4× front cross spacers)

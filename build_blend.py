@@ -148,6 +148,8 @@ def import_stl_object(filepath, name, col, mat):
 def add_clearance_proxies(cfg, col):
     """Add prop disc circles & DJI O4 Lite + Analog Nano camera boxes (viewport wireframe)."""
     s = cfg["wheelbase"] / (2.0 * math.sqrt(2.0))
+    mx = cfg.get("motor_x") or s
+    my = cfg.get("motor_y") or s
     prop_r = cfg["prop_in"] * 25.4 / 2.0
     prop_z = cfg["t_bot"] + (10.0 if cfg["name"] == "2in" else 13.0)
     prop_mat = make_glass_proxy_mat("Proxy_Prop_Mat", (0.15, 0.65, 1.0), 0.12)
@@ -157,7 +159,7 @@ def add_clearance_proxies(cfg, col):
             vertices=64,
             radius=prop_r,
             depth=0.6,
-            location=(sx * s, sy * s, prop_z),
+            location=(sx * mx, sy * my, prop_z),
         )
         p = bpy.context.active_object
         p.name = f"PROXY_prop_disc_{idx+1}"
@@ -168,12 +170,13 @@ def add_clearance_proxies(cfg, col):
             c.objects.unlink(p)
         col.objects.link(p)
 
-    # DJI O4 Lite camera adapter proxy (14 x 11 x 20 mm) at 22 deg tilt
+    tilt = -cfg.get("cam_slot_tilt_deg", 28.0)
+    # DJI O4 Lite camera adapter proxy (14 x 11 x 20 mm)
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]))
     cam_box = bpy.context.active_object
     cam_box.name = "PROXY_DJI_O4_Lite_cam_14x20"
     cam_box.scale = (14.0, 11.0, 20.0)
-    cam_box.rotation_euler = (math.radians(-22.0), 0.0, 0.0)
+    cam_box.rotation_euler = (math.radians(tilt), 0.0, 0.0)
     cam_box.display_type = "WIRE"
     cam_box.hide_render = True
     for c in list(cam_box.users_collection):
@@ -186,7 +189,7 @@ def add_clearance_proxies(cfg, col):
         micro_box = bpy.context.active_object
         micro_box.name = "PROXY_FullSize_Micro_19x19"
         micro_box.scale = (19.0, 19.0, 19.0)
-        micro_box.rotation_euler = (math.radians(-20.0), 0.0, 0.0)
+        micro_box.rotation_euler = (math.radians(tilt), 0.0, 0.0)
         micro_box.display_type = "WIRE"
         micro_box.hide_render = True
         for c in list(micro_box.users_collection):
@@ -198,7 +201,7 @@ def add_clearance_proxies(cfg, col):
     ana_box = bpy.context.active_object
     ana_box.name = "PROXY_Analog_Nano_14x14"
     ana_box.scale = (14.0, 12.0, 14.0)
-    ana_box.rotation_euler = (math.radians(-22.0), 0.0, 0.0)
+    ana_box.rotation_euler = (math.radians(tilt), 0.0, 0.0)
     ana_box.display_type = "WIRE"
     ana_box.hide_render = True
     for c in list(ana_box.users_collection):
