@@ -702,13 +702,27 @@ def build_bottom_plate(cfg: FrameConfig):
     for sx in (1, -1):
         cutouts.append(fillet_polygon([(sx * x, y) for (x, y) in ear_tri], tri_r))
 
-    # Lightweight fore/aft center windows between strap slots & (0, ±18.03) AIO holes
+    # Signature forward-pointing chevron-arrow center windows echoing the top-plate exoskeleton!
     for sy in (1, -1):
         if not is_35:
-            win = [(-4.2, sy * 8.2), (4.2, sy * 8.2), (2.4, sy * 13.8), (-2.4, sy * 13.8)]
+            win = [
+                (0.0, sy * 7.6),
+                (3.8, sy * 9.0),
+                (2.3, sy * 13.7),
+                (0.0, sy * 14.9 if sy > 0 else sy * 14.5),
+                (-2.3, sy * 13.7),
+                (-3.8, sy * 9.0),
+            ]
         else:
-            win = [(-3.4, sy * 9.5), (3.4, sy * 9.5), (2.4, sy * 13.8), (-2.4, sy * 13.8)]
-        cutouts.append(fillet_polygon(win, cfg.cutout_r))
+            win = [
+                (0.0, sy * 8.6),
+                (3.3, sy * 10.2),
+                (2.3, sy * 13.8),
+                (0.0, sy * 15.0),
+                (-2.3, sy * 13.8),
+                (-3.3, sy * 10.2),
+            ]
+        cutouts.append(fillet_polygon(win, 0.72))
 
     # Rear lightening hole (skip on 2" if too tight behind aligned forward standoffs)
     if is_35:
@@ -735,27 +749,27 @@ def build_top_plate(cfg: FrameConfig):
 
     # Right half (+X >= 0) CCW from rear center to front center
     right_half: List[Tuple[Pt, float]] = [
-        # Crisp stealth V-tail rear edge framing the antenna mount
-        ((0.0, rear_y + 1.8), 1.6),
-        ((cfg.rear_so_x - 1.2, rear_y - 0.1), 2.2),
-        ((rear_hw, cfg.rear_so_y - 0.6), cfg.so_ear_r),
-        ((rear_hw, cfg.rear_so_y + cfg.so_ear_r + 1.2), 2.2),
-        # Tapered aggressive waist
-        ((w_hw - 1.0, -11.0 if not is_35 else -13.5), 3.6),
-        ((w_hw, 4.0 if not is_35 else 5.0), 3.6),
+        # Signature Flike twin-fin V-tail rear spoiler framing the antenna exit!
+        ((0.0, rear_y + 2.4), 1.1),
+        ((cfg.rear_so_x - 1.4, rear_y - 0.3), 1.2),
+        ((rear_hw, cfg.rear_so_y - 0.8), cfg.so_ear_r * 0.82),
+        ((rear_hw, cfg.rear_so_y + cfg.so_ear_r + 1.0), 1.6),
+        # Faceted stealth angular waist pinch (sharp fighter-jet line, zero soft bloat!)
+        ((w_hw - 1.6, -10.5 if not is_35 else -12.8), 1.5),
+        ((w_hw - 0.3, -2.5 if not is_35 else -3.0), 1.6),
+        ((w_hw + 0.1,  5.5 if not is_35 else  6.5), 1.6),
         # Step cleanly inside rail_in_x well BEFORE camera side plate starts (0.000 mm^3 overlap!)
-        ((w_hw + 0.3, 15.2 if not is_35 else 15.8), 2.0),
+        ((w_hw + 0.2, 15.0 if not is_35 else 15.6), 1.5),
         ((rail_in_x - 0.1, cfg.cam_pod_y_rear - 1.2), 0.3),
         ((rail_in_x, cfg.cam_pod_y_rear - 0.2), 0.2),
         ((rail_in_x, cfg.cam_y_rear_top), 0.2),
         ((rail_out_x, cfg.cam_y_rear_top), 0.25),
         ((rail_out_x, cfg.cam_y_rear_top + cfg.cam_tab_top_len), 0.25),
         ((rail_in_x, cfg.cam_y_rear_top + cfg.cam_tab_top_len), 0.2),
-        ((rail_in_x, front_y), 0.9),
-        # Small center U-notch on front edge for camera/O4 coax wire routing
-        ((cfg.top_front_notch_w / 2.0, front_y), 0.6),
-        ((cfg.top_front_notch_w / 2.0 - 0.3, front_y - cfg.top_front_notch_d), 0.8),
-        ((0.0, front_y - cfg.top_front_notch_d), 0.8),
+        ((rail_in_x, front_y), 0.7),
+        # Sharp faceted center V-notch for camera/O4 coax routing
+        ((cfg.top_front_notch_w / 2.0, front_y), 0.5),
+        ((0.0, front_y - cfg.top_front_notch_d - 0.4), 0.7),
     ]
 
     full_pts: List[Pt] = []
@@ -788,29 +802,34 @@ def build_top_plate(cfg: FrameConfig):
     else:
         holes.append(((0.0, cfg.antenna_y), cfg.antenna_hole_d / 2.0))
 
-    # Stealth sharp V-raked skeletonized top plate cutouts (echoing the 28° acro pod!)
+    # Signature Flike directional chevron-arrow spine truss pointing straight into the pod!
     if not is_35:
-        rows = [
-            (-9.6, -6.2, -2.0,  1.2, 1.15, 4.7),
-            ( 2.4,  5.6,  9.2, 12.2, 1.15, 4.8),
+        chevrons = [
+            # (y_center_rear, y_center_front, y_wing_back, x_wing)
+            (-10.4, -5.8, 3.0, 4.0),
+            ( -2.8,  2.2, 3.2, 4.7),
+            (  5.2, 10.6, 3.4, 5.0),
         ]
-        front_row = (13.8, 15.2, 18.0, 18.0, 1.3, 4.0)
+        nose_arrow = [(0.0, 12.8), (3.6, 15.8), (3.6, 18.2), (0.0, 16.0), (-3.6, 18.2), (-3.6, 15.8)]
     else:
-        rows = [
-            (-11.8, -7.8, -2.2,  1.6, 1.3, 6.8),
-            (  2.6,  6.2, 11.0, 14.0, 1.3, 7.2),
+        chevrons = [
+            (-12.6, -7.2, 3.6, 5.6),
+            ( -3.8,  2.2, 4.0, 6.8),
+            (  5.6, 11.8, 4.2, 7.2),
         ]
-        front_row = (15.4, 16.8, 19.0, 19.0, 1.4, 5.4)
+        nose_arrow = [(0.0, 14.0), (4.6, 17.2), (4.6, 19.6), (0.0, 17.0), (-4.6, 19.6), (-4.6, 17.2)]
 
-    for (yr_in, yr_out, yf_in, yf_out, x_in, x_out) in rows + [front_row]:
-        for sx in (1, -1):
-            pts = [
-                (sx * x_in, yr_in),
-                (sx * x_out, yr_out),
-                (sx * x_out, yf_out),
-                (sx * x_in, yf_in),
-            ]
-            cutouts.append(fillet_polygon(pts, cfg.cutout_r))
+    for (yr, yf, drop, xw) in chevrons:
+        cpts = [
+            (0.0, yf),
+            (xw,  yf - drop),
+            (xw,  yr - drop),
+            (0.0, yr),
+            (-xw, yr - drop),
+            (-xw, yf - drop),
+        ]
+        cutouts.append(fillet_polygon(cpts, 0.78))
+    cutouts.append(fillet_polygon(nose_arrow, 0.78))
 
     # CNC-ready relief slots next to 3.5" lateral tabs (>= 1.6 mm wide for 1.5 mm endmill, solid >= 2.2 mm walls!).
     # Omitted on narrow 2" nose so front locking tab root stays 100% solid 2.0 mm CF!
@@ -896,32 +915,32 @@ def build_camera_side_plate(cfg: FrameConfig):
     bay_mid_z = 0.5 * (top_slot_z1 + bot_slot_z2) + (1.0 if not is_35 else 1.2)
 
     outline: List[Tuple[Pt, float]] = [
-        # 1. Compact captive bottom heel -> crisp skid -> tight upward angle to lower spacer!
-        ((rear_x_bot,               flat_bot_z),                  0.7),
-        ((skid_kink_y,              flat_bot_z),                  1.8),
-        # 2. Tight lower spacer wrap -> compact angular CHIN LIP
-        ((lo_y + 0.5,               lo_z - lo_dome_r),            1.9),
-        ((chin_horn_y,              chin_horn_z - 1.5),           0.85),
-        ((chin_horn_y - 0.3,        chin_horn_z + 0.9),           0.85),
-        # 3. Clean inward sweep -> crisp straight visor wall flanking triple-pill window!
-        ((visor_bot_y,              visor_bot_z),                 1.6),
-        ((visor_top_y,              visor_top_z),                 2.0),
-        # 4. Crisp short angular UPPER BROW BEAK (exact 1798430594758 DNA!)
-        ((brow_horn_y,              brow_horn_z - 0.65),          0.75),
-        ((brow_horn_y - 0.7,        brow_horn_z + 2.0),           1.0),
-        # 5. Tight rounded knuckle crown right over the upper cross spacer!
-        ((up_y + 1.4,               up_z + up_dome_r),            2.0),
-        ((up_y - 2.0,               up_z + up_dome_r + 0.1),      2.4),
-        # 6. Clean steep straight fastback slope straight down to captive top tab (NO bulky forehead!)
-        ((rear_x_top + 1.4,         top_slot_z2 + prong_h + 1.6), 1.8),
-        ((rear_x_top,               top_slot_z2 + prong_h),       0.75),
-        ((rear_x_top,               top_slot_z1 - prong_h),       0.75),
-        # 7. Crisp horizontal top leg underside -> deep sculpted rear C-bay!
-        ((bay_mid_y + 0.3,          top_slot_z1 - prong_h),       1.2),
-        ((bay_mid_y + 1.5,          bay_mid_z + 1.0),             2.8),
-        ((bot_slot_y2 + 1.1,        bot_slot_z2 + prong_h),       1.5),
+        # 1. Compact captive bottom heel -> razor skid -> stealth upward tuck!
+        ((rear_x_bot,               flat_bot_z),                  0.65),
+        ((skid_kink_y,              flat_bot_z),                  1.3),
+        # 2. Crisp faceted lower spacer wrap -> sharp angular CHIN LIP
+        ((lo_y + 0.5,               lo_z - lo_dome_r),            1.4),
+        ((chin_horn_y,              chin_horn_z - 1.5),           0.75),
+        ((chin_horn_y - 0.3,        chin_horn_z + 0.9),           0.75),
+        # 3. Clean inward sweep -> razor straight visor wall flanking triple-pill window!
+        ((visor_bot_y,              visor_bot_z),                 1.25),
+        ((visor_top_y,              visor_top_z),                 1.5),
+        # 4. Crisp short angular UPPER BROW BEAK
+        ((brow_horn_y,              brow_horn_z - 0.65),          0.70),
+        ((brow_horn_y - 0.7,        brow_horn_z + 2.0),           0.90),
+        # 5. Faceted fighter-jet crown knuckle over the upper cross spacer!
+        ((up_y + 1.4,               up_z + up_dome_r),            1.35),
+        ((up_y - 2.0,               up_z + up_dome_r + 0.1),      1.55),
+        # 6. Clean steep fastback roof straight down to captive top tab
+        ((rear_x_top + 1.4,         top_slot_z2 + prong_h + 1.6), 1.35),
+        ((rear_x_top,               top_slot_z2 + prong_h),       0.70),
+        ((rear_x_top,               top_slot_z1 - prong_h),       0.70),
+        # 7. Crisp angular fighter-intake rear C-bay!
+        ((bay_mid_y + 0.2,          top_slot_z1 - prong_h),       0.95),
+        ((bay_mid_y + 1.7,          bay_mid_z + 1.2),             1.4),
+        ((bot_slot_y2 + 1.0,        bot_slot_z2 + prong_h),       1.1),
         # 8. Horizontal bottom leg top face back to straight rear bar
-        ((rear_x_bot,               bot_slot_z2 + prong_h),       0.75),
+        ((rear_x_bot,               bot_slot_z2 + prong_h),       0.70),
     ]
 
     pts = [p for p, _ in outline]
@@ -992,15 +1011,30 @@ def build_camera_side_plate(cfg: FrameConfig):
     w_rads = [r for _, r in window_poly]
     cutouts.append(fillet_polygon(w_pts, w_rads))
 
-    # Crisp slanted aero speed-vent (>= 1.6 mm wide for 1.5 mm CNC endmill!)
+    # Signature Flike dual canopy vents: lower shark-gill + upper-rear fastback intake!
     if not is_35:
         v1 = (bot_slot_y2 + 3.6, bot_slot_z2 + 2.7)
-        v2 = (bot_slot_y2 + 4.9, bot_slot_z2 + 6.9)
+        v2 = (bot_slot_y2 + 5.1, bot_slot_z2 + 7.2)
         cutouts.append(capsule_bpts(v1, v2, 1.6))
+        # Upper-rear stealth canopy intake tucked cleanly in the dead CF fin above the top tab
+        u_in = [
+            (top_slot_y1 + 3.8, top_slot_z2 + 2.5),
+            (top_slot_y2 + 1.8, top_slot_z2 + 2.5),
+            (top_slot_y2 + 2.9, top_slot_z2 + 6.4),
+            (top_slot_y1 + 6.6, top_slot_z2 + 5.6),
+        ]
+        cutouts.append(fillet_polygon(u_in, 0.78))
     else:
-        v1 = (bot_slot_y2 + 4.1, bot_slot_z2 + 2.9)
-        v2 = (bot_slot_y2 + 5.6, bot_slot_z2 + 8.0)
+        v1 = (bot_slot_y2 + 4.0, bot_slot_z2 + 2.9)
+        v2 = (bot_slot_y2 + 5.8, bot_slot_z2 + 8.4)
         cutouts.append(capsule_bpts(v1, v2, 1.8))
+        u_in = [
+            (top_slot_y1 + 4.0, top_slot_z2 + 2.7),
+            (top_slot_y2 + 2.0, top_slot_z2 + 2.7),
+            (top_slot_y2 + 3.6, top_slot_z2 + 7.6),
+            (top_slot_y1 + 7.4, top_slot_z2 + 6.6),
+        ]
+        cutouts.append(fillet_polygon(u_in, 0.85))
 
     return outer_bpts, cutouts, holes
 

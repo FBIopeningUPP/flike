@@ -2,14 +2,15 @@
 
 Lightweight, slammed **`15 mm` Squished-X** acro freestyle FPV frames in **2-inch** and **3.5-inch** sizes — tapered blade arms, chamfered chevron motor pads, reference-matched predator-fang camera pods (`28°` high-acro bias), and support-free 3D-printable TPU 95A triple-pill camera gummies.
 
-| Flike 2" (`101.8 mm` Squished-X, `16.26 g` CF) | Flike 3.5" (`166.0 mm` Squished-X, `32.69 g` CF) |
+| Flike 2" (`101.8 mm` Squished-X, `16.08 g` CF) | Flike 3.5" (`166.0 mm` Squished-X, `32.44 g` CF) |
 | :---: | :---: |
 | ![Flike 2" 3D render](assembled_output/previews/2in_3d_blender_preview.png) | ![Flike 3.5" 3D render](assembled_output/previews/3.5in_3d_blender_preview.png) |
 
 ## Highlights
 
 - **Slammed `15 mm` Squished-X (`~9%`) acro chassis** with tapered blade arms (muscular root, razor-thin tip) and chamfered chevron motor pads for lower CG, locked-in pitch dives, and minimal rotational inertia.
-- **Captive interlocking predator-fang camera pod (`28°` freestyle bias)** with `45°` CNC dogbone mortise slots into both top and bottom plates, compact angular brow beak, fastback roof, and dual cross spacers.
+- **Signature Flike design language**: directional **chevron-arrow exoskeleton spine** on the top plate, twin-fin V-tail spoiler, matching chevron center core windows on the bottom plate, and **dual canopy vents** (lower shark-gill + upper-rear fastback intake) on the camera pod.
+- **Captive interlocking predator-fang camera pod (`28°` freestyle bias)** with faceted fighter-jet crown, angular rear intake bay, `45°` CNC dogbone mortise slots into both top and bottom plates, and dual cross spacers.
 - **Mirror-matched, support-free TPU 95A triple-pill camera gummies** (`0.10 mm/side` slip fit, flush inner wall, `0.80 mm` outer flange, `0.35×45°` lead-in chamfer, `3.1–3.6` perimeters around every M2 slot).
 - **Single-sheet simplicity on 2"**: top plate and camera side plates share the exact same `2.0 mm` CF sheet (`3.0 mm` bottom).
 - **Single `12×12 mm` M2 motor pattern & full-size `19×19 mm` camera support on 3.5"** (`19.2 mm` inner gap) alongside **DJI O4 Lite** (with `2.5 mm` side spacers), **HDZero Race V3**, **TBS Unify Pro32 Nano**, and **ELRS Nano RX**.
@@ -23,7 +24,7 @@ Lightweight, slammed **`15 mm` Squished-X** acro freestyle FPV frames in **2-inc
 | --- | --- | --- |
 | **Geometry** | `101.8 mm` Squished-X (`75.0 × 68.8 mm`) | `166.0 mm` Squished-X (`122.4 × 112.2 mm`) |
 | **Carbon plates** (`3K matte`, `1.58 g/cm³`) | `3.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 | `4.0 mm` bot / `2.0 mm` top / `2.0 mm` cam ×2 |
-| **Carbon weight (B-Rep = DXF)** | **`16.26 g`** (`10.49` + `2.11` + `3.67`) | **`32.69 g`** (`25.10` + `2.91` + `4.69`) |
+| **Carbon weight (B-Rep = DXF)** | **`16.08 g`** (`10.49` + `1.97` + `3.62`) | **`32.44 g`** (`25.05` + `2.79` + `4.61`) |
 | **TPU gummies ×2 (`TPU 95A`, `1.21 g/cm³`)** | **`0.76 g`** (`0.38 g` ea) | **`0.85 g`** (`0.42 g` ea) |
 | **Tapered blade arms** | `6.2 mm` root → `4.2 mm` tip | `9.4 mm` root → `6.4 mm` tip |
 | **Stack height (`h_stack`)** | **`15.0 mm`** *(slammed `M2×15` standoffs)* | **`15.0 mm`** *(slammed `M2×15` standoffs)* |
