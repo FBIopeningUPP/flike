@@ -15,6 +15,7 @@ Lightweight, slammed **`15 mm` Squished-X** acro freestyle FPV frames in **2-inc
 - **Single-sheet simplicity on 2"**: top plate and camera side plates share the exact same `2.0 mm` CF sheet (`3.0 mm` bottom).
 - **Single `12×12 mm` M2 motor pattern & full-size `19×19 mm` camera support on 3.5"** (`19.2 mm` inner gap) alongside **DJI O4 Lite** (with `2.5 mm` side spacers), **HDZero Race V3**, **TBS Unify Pro32 Nano**, and **ELRS Nano RX**.
 - **Single source of truth**: [generate_frames_dxf.py](generate_frames_dxf.py) writes DXFs, previews, and `dxf_output/frames_geometry.json`, which feeds directly into FreeCAD and Blender.
+- **Complete CAD reference assembly**: includes **ISO 7380-1 M2 hex-socket domed button-head screws** (threaded shafts + `1.3 mm` hex recesses, including camera screws through the gummies) and a toggleable `Reference_Electronics` collection with a **45°-rotated `25.5×25.5` AIO FC/ESC** (inspired by OpenAIO), **DJI O4 Air Unit Lite VTX (`30×30×6 mm`)**, and **O4 Lite camera (`13.44×12.36×16.50 mm` at `28°` tilt, plus `2.5 mm` side spacers on 3.5")**.
 
 ---
 

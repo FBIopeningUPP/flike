@@ -136,7 +136,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.335754549636082
+      "volume_mm3": 22.84100514054228
     },
     {
       "name": "screw_rear_bot_L",
@@ -147,7 +147,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 37.33132883720035
+      "volume_mm3": 32.805810311970255
     },
     {
       "name": "rear_standoff_R",
@@ -169,7 +169,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.335754549636086
+      "volume_mm3": 22.841005140542272
     },
     {
       "name": "screw_rear_bot_R",
@@ -180,7 +180,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 37.33132883720035
+      "volume_mm3": 32.805810311970255
     },
     {
       "name": "cross_spacer_upper",
@@ -202,7 +202,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.335754549636068
+      "volume_mm3": 22.841005140542258
     },
     {
       "name": "screw_spacer_upper_L",
@@ -213,7 +213,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.33575454963608
+      "volume_mm3": 22.841005140542272
     },
     {
       "name": "cross_spacer_lower",
@@ -235,7 +235,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.335754549636075
+      "volume_mm3": 22.84100514054228
     },
     {
       "name": "screw_spacer_lower_L",
@@ -246,7 +246,7 @@
         0.8,
         0.84
       ],
-      "volume_mm3": 26.335754549636075
+      "volume_mm3": 22.84100514054227
     },
     {
       "name": "camera_gummie_L",
@@ -269,6 +269,215 @@
         0.06
       ],
       "volume_mm3": 350.79641451201945
+    },
+    {
+      "name": "screw_cam_1_R",
+      "group": "Hardware",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_screw_cam_1_R.stl",
+      "color": [
+        0.78,
+        0.8,
+        0.84
+      ],
+      "volume_mm3": 31.34954388697386
+    },
+    {
+      "name": "screw_cam_1_L",
+      "group": "Hardware",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_screw_cam_1_L.stl",
+      "color": [
+        0.78,
+        0.8,
+        0.84
+      ],
+      "volume_mm3": 31.349543886973862
+    },
+    {
+      "name": "ref_o4_spacer_1_L",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_spacer_1_L.stl",
+      "color": [
+        0.28,
+        0.3,
+        0.34
+      ],
+      "volume_mm3": 20.481613305078643
+    },
+    {
+      "name": "ref_o4_spacer_1_R",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_spacer_1_R.stl",
+      "color": [
+        0.28,
+        0.3,
+        0.34
+      ],
+      "volume_mm3": 20.481613305078646
+    },
+    {
+      "name": "screw_cam_2_R",
+      "group": "Hardware",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_screw_cam_2_R.stl",
+      "color": [
+        0.78,
+        0.8,
+        0.84
+      ],
+      "volume_mm3": 31.349543886973862
+    },
+    {
+      "name": "screw_cam_2_L",
+      "group": "Hardware",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_screw_cam_2_L.stl",
+      "color": [
+        0.78,
+        0.8,
+        0.84
+      ],
+      "volume_mm3": 31.349543886973848
+    },
+    {
+      "name": "ref_o4_spacer_2_L",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_spacer_2_L.stl",
+      "color": [
+        0.28,
+        0.3,
+        0.34
+      ],
+      "volume_mm3": 20.481613305078646
+    },
+    {
+      "name": "ref_o4_spacer_2_R",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_spacer_2_R.stl",
+      "color": [
+        0.28,
+        0.3,
+        0.34
+      ],
+      "volume_mm3": 20.48161330507865
+    },
+    {
+      "name": "ref_aio_pcb",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_aio_pcb.stl",
+      "color": [
+        0.06,
+        0.08,
+        0.09
+      ],
+      "volume_mm3": 1483.8867659370067
+    },
+    {
+      "name": "ref_aio_gummies",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_aio_gummies.stl",
+      "color": [
+        0.72,
+        0.06,
+        0.06
+      ],
+      "volume_mm3": 158.33626974092556
+    },
+    {
+      "name": "ref_aio_chips",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_aio_chips.stl",
+      "color": [
+        0.14,
+        0.15,
+        0.17
+      ],
+      "volume_mm3": 143.79199999999997
+    },
+    {
+      "name": "ref_aio_usbc",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_aio_usbc.stl",
+      "color": [
+        0.76,
+        0.78,
+        0.82
+      ],
+      "volume_mm3": 198.64799999999997
+    },
+    {
+      "name": "ref_aio_pads",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_aio_pads.stl",
+      "color": [
+        0.88,
+        0.7,
+        0.16
+      ],
+      "volume_mm3": 10.560000000000006
+    },
+    {
+      "name": "ref_o4_vtx_pcb",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_vtx_pcb.stl",
+      "color": [
+        0.07,
+        0.22,
+        0.14
+      ],
+      "volume_mm3": 1061.7536298679495
+    },
+    {
+      "name": "ref_o4_vtx_heatsink",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_vtx_heatsink.stl",
+      "color": [
+        0.34,
+        0.36,
+        0.39
+      ],
+      "volume_mm3": 3186.253615804519
+    },
+    {
+      "name": "ref_o4_vtx_connectors",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_vtx_connectors.stl",
+      "color": [
+        0.8,
+        0.72,
+        0.28
+      ],
+      "volume_mm3": 123.08453024145035
+    },
+    {
+      "name": "ref_o4_cam_body",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_cam_body.stl",
+      "color": [
+        0.14,
+        0.15,
+        0.17
+      ],
+      "volume_mm3": 2981.3056000000006
+    },
+    {
+      "name": "ref_o4_cam_barrel",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_cam_barrel.stl",
+      "color": [
+        0.24,
+        0.26,
+        0.29
+      ],
+      "volume_mm3": 358.19496958434735
+    },
+    {
+      "name": "ref_o4_cam_glass",
+      "group": "Reference_Electronics",
+      "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/3.5in_ref_o4_cam_glass.stl",
+      "color": [
+        0.06,
+        0.18,
+        0.42
+      ],
+      "volume_mm3": 74.34628202862251
     }
   ]
 }

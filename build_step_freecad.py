@@ -95,23 +95,164 @@ def make_hollow_cylinder(length, od, id_bore):
 
 
 def make_m2_button_screw(shank_len=4.0, head_d=3.8, head_h=1.3):
-    """Simplified realistic M2 button-head screw (origin at underside of head, axis +Z)."""
-    # Shank goes down along -Z into standoff/spacer
+    """Realistic ISO 7380-1 M2 hex-socket domed button-head screw w/ thread grooves."""
+    # Threaded shaft along -Z (0.4 mm ISO M2 pitch grooves)
     shank = Part.makeCylinder(1.0, shank_len, App.Vector(0, 0, -shank_len))
-    # Head goes up along +Z with small chamfered rim
-    head_base = Part.makeCylinder(head_d / 2.0, head_h * 0.65, App.Vector(0, 0, 0))
-    head_top = Part.makeCone(head_d / 2.0, head_d * 0.36, head_h * 0.35, App.Vector(0, 0, head_h * 0.65))
-    screw = shank.fuse(head_base).fuse(head_top)
-    # Hex socket recess (1.3 mm across flats)
-    hex_r = 0.75
+    # Subtle 45° chamfer tip
+    tip_cut = Part.makeCone(1.15, 0.72, 0.35, App.Vector(0, 0, -shank_len - 0.02))
+    tip_mask = Part.makeCylinder(1.5, 0.35, App.Vector(0, 0, -shank_len - 0.02)).cut(tip_cut)
+    shank = shank.cut(tip_mask)
+    pitch = 0.4
+    grooves = []
+    z_t = -shank_len + 0.55
+    while z_t < -0.5:
+        g_out = Part.makeCylinder(1.06, 0.14, App.Vector(0, 0, z_t))
+        g_in = Part.makeCylinder(0.86, 0.14, App.Vector(0, 0, z_t))
+        grooves.append(g_out.cut(g_in))
+        z_t += pitch
+    if grooves:
+        shank = shank.cut(grooves)
+
+    # Smooth domed ISO 7380 button head along +Z (cylindrical skirt + spherical dome cap)
+    skirt_h = head_h * 0.30
+    head_base = Part.makeCylinder(head_d / 2.0, skirt_h, App.Vector(0, 0, 0))
+    # Revolve exact smooth dome profile
+    r_head = head_d / 2.0
+    dome_pts = [App.Vector(0.0, 0.0, skirt_h)]
+    steps = 8
+    for i in range(steps + 1):
+        ang = (math.pi / 2.0) * (i / steps)
+        rx = r_head * math.cos(ang)
+        rz = skirt_h + (head_h - skirt_h) * math.sin(ang)
+        dome_pts.append(App.Vector(rx, 0.0, rz))
+    dome_pts.append(App.Vector(0.0, 0.0, skirt_h))
+    dome_wire = Part.makePolygon(dome_pts)
+    dome_face = Part.Face(dome_wire)
+    dome_cap = dome_face.revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0)
+    screw = shank.fuse(head_base).fuse(dome_cap)
+
+    # Crisp ISO 1.3 mm across-flats hex socket recess (circumradius = 1.3 / sqrt(3) = 0.751 mm)
+    hex_r = 1.30 / math.sqrt(3.0)
     hex_pts = [App.Vector(hex_r * math.cos(math.radians(60 * k)),
                           hex_r * math.sin(math.radians(60 * k)),
-                          head_h * 0.35) for k in range(6)]
+                          head_h * 0.28) for k in range(6)]
     hex_pts.append(hex_pts[0])
-    hex_wire = Part.makePolygon(hex_pts)
-    hex_face = Part.Face(hex_wire)
-    hex_cut = hex_face.extrude(App.Vector(0, 0, head_h))
-    return screw.cut(hex_cut)
+    hex_cut = Part.Face(Part.makePolygon(hex_pts)).extrude(App.Vector(0, 0, head_h + 0.5))
+    return screw.cut(hex_cut).removeSplitter()
+
+
+def make_fpv_aio_25p5(z_base):
+    """
+    Reference 25.5x25.5 mm 45°-rotated AIO FC/ESC board (inspired by open-source OpenAIO / whoop AIOs).
+    Returns dict of named sub-solids for multi-material Blender & colored STEP display.
+    """
+    r_255 = 25.5 / math.sqrt(2.0)  # 18.0312 mm
+    pcb_z = z_base + 1.6
+    # Rounded square rotated 45° (30.5 x 30.5 x 1.6 mm PCB)
+    hw = 15.25
+    pcb = Part.makeBox(2 * hw, 2 * hw, 1.6, App.Vector(-hw, -hw, pcb_z))
+    pcb.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 45.0)
+    # 4 corner mounting ears at (±18.0312, 0), (0, ±18.0312)
+    gummies = []
+    for (hx, hy) in ((r_255, 0), (-r_255, 0), (0, r_255), (0, -r_255)):
+        ear = Part.makeCylinder(3.2, 1.6, App.Vector(hx, hy, pcb_z))
+        pcb = pcb.fuse(ear)
+        bore = Part.makeCylinder(1.2, 4.0, App.Vector(hx, hy, pcb_z - 1.2))
+        pcb = pcb.cut(bore)
+        g_bot = Part.makeCylinder(2.5, 1.6, App.Vector(hx, hy, z_base))
+        g_top = Part.makeCylinder(2.5, 0.9, App.Vector(hx, hy, pcb_z + 1.6))
+        g_h = Part.makeCylinder(1.1, 5.0, App.Vector(hx, hy, z_base - 0.5))
+        gummies.append(g_bot.fuse(g_top).cut(g_h))
+    gummy_comp = gummies[0].fuse(gummies[1:])
+
+    # Chips: center STM32 MCU, gyro IC, 4x inductors, 8x MOSFETs
+    chips = []
+    mcu = Part.makeBox(7.0, 7.0, 1.1, App.Vector(-3.5, -3.5, pcb_z + 1.6))
+    chips.append(mcu)
+    gyro = Part.makeBox(3.0, 3.0, 0.9, App.Vector(5.2, -1.5, pcb_z + 1.6))
+    chips.append(gyro)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            chips.append(Part.makeBox(3.6, 3.6, 1.2, App.Vector(sx * 7.8 - 1.8, sy * 7.8 - 1.8, pcb_z + 1.6)))
+            chips.append(Part.makeBox(2.4, 2.4, 0.85, App.Vector(sx * 10.6 - 1.2, sy * 3.8 - 1.2, pcb_z + 1.6)))
+    chip_comp = chips[0].fuse(chips[1:])
+
+    # Metal USB-C port facing right-rear (-X side) for realistic cable-check reference
+    usb = Part.makeBox(7.2, 8.9, 3.1, App.Vector(-15.5, -4.45, pcb_z + 1.6))
+    usb.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 135.0)
+    # Gold XT30 + motor solder pads
+    pads = []
+    for k in range(3):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p = Part.makeBox(2.2, 1.6, 0.25, App.Vector(sx * 12.2 - 1.1, sy * (6.0 + k * 2.2) - 0.8, pcb_z + 1.6))
+                pads.append(p)
+    pad_comp = pads[0].fuse(pads[1:])
+    pad_comp.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 45.0)
+    return {
+        "ref_aio_pcb": (pcb.removeSplitter(), (0.06, 0.08, 0.09)),
+        "ref_aio_gummies": (gummy_comp.removeSplitter(), (0.72, 0.06, 0.06)),
+        "ref_aio_chips": (chip_comp.removeSplitter(), (0.14, 0.15, 0.17)),
+        "ref_aio_usbc": (usb.removeSplitter(), (0.76, 0.78, 0.82)),
+        "ref_aio_pads": (pad_comp.removeSplitter(), (0.88, 0.70, 0.16)),
+    }
+
+
+def make_dji_o4_lite_vtx(z_base):
+    """Exact DJI O4 Air Unit Lite VTX module (30.0 x 30.0 x 6.0 mm, 25.5x25.5 mount)."""
+    # Bottom carrier PCB (30.0 x 30.0 x 1.2 mm)
+    pcb = Part.makeBox(30.0, 30.0, 1.2, App.Vector(-15.0, -15.0, z_base))
+    # Aluminum EMI shield / heatsink body (27.6 x 27.6 x 4.4 mm w/ machined cooling grooves)
+    shield = Part.makeBox(27.6, 27.6, 4.4, App.Vector(-13.8, -13.8, z_base + 1.2))
+    grooves = [Part.makeBox(28.0, 1.2, 0.8, App.Vector(-14.0, -9.0 + i * 4.5, z_base + 5.0)) for i in range(5)]
+    shield = shield.cut(grooves)
+    # 4x M2 standoffs/holes at 25.5x25.5 square
+    holes = [Part.makeCylinder(1.1, 8.0, App.Vector(sx * 12.75, sy * 12.75, z_base - 1.0))
+             for sx in (-1, 1) for sy in (-1, 1)]
+    pcb = pcb.cut(holes)
+    shield = shield.cut(holes)
+    # U.FL antenna port (rear-left) + microSD/USB-C accent (side) + front MIPI coax socket
+    ufl = Part.makeCylinder(1.4, 1.4, App.Vector(-9.5, -12.0, z_base + 5.6))
+    coax_sock = Part.makeBox(5.2, 2.8, 1.4, App.Vector(-2.6, 12.4, z_base + 5.4))
+    usbc = Part.makeBox(4.0, 8.4, 2.8, App.Vector(11.8, -4.2, z_base + 1.8))
+    return {
+        "ref_o4_vtx_pcb": (pcb.removeSplitter(), (0.07, 0.22, 0.14)),
+        "ref_o4_vtx_heatsink": (shield.removeSplitter(), (0.34, 0.36, 0.39)),
+        "ref_o4_vtx_connectors": (ufl.fuse(coax_sock).fuse(usbc).removeSplitter(), (0.80, 0.72, 0.28)),
+    }
+
+
+def make_dji_o4_lite_camera(pivot_yz, tilt_deg):
+    """Exact DJI O4 Air Unit Lite camera (13.44 W x 12.36 D x 16.50 H mm) w/ lens barrel & glass."""
+    py, pz = pivot_yz
+    w, d, h = 13.44, 12.36, 16.50
+    body = Part.makeBox(w, d, h, App.Vector(-w / 2.0, -d / 2.0, -h / 2.0))
+    # Subtle rear chamfer step
+    rear_cap = Part.makeBox(w - 1.6, 1.8, h - 2.0, App.Vector(-(w - 1.6) / 2.0, -d / 2.0 - 1.4, -(h - 2.0) / 2.0))
+    body = body.fuse(rear_cap)
+    # Stepped anodized lens barrel pointing +Y forward
+    barrel_base = Part.makeCylinder(5.2, 2.4, App.Vector(0, d / 2.0 - 0.1, 0), App.Vector(0, 1, 0))
+    barrel_mid = Part.makeCylinder(4.6, 3.0, App.Vector(0, d / 2.0 + 2.2, 0), App.Vector(0, 1, 0))
+    hood = Part.makeCylinder(5.0, 1.1, App.Vector(0, d / 2.0 + 4.4, 0), App.Vector(0, 1, 0))
+    lens_bore = Part.makeCylinder(3.9, 2.0, App.Vector(0, d / 2.0 + 4.0, 0), App.Vector(0, 1, 0))
+    barrel = barrel_base.fuse(barrel_mid).fuse(hood).cut(lens_bore)
+    # Sapphire glass lens element
+    glass = Part.makeSphere(4.4, App.Vector(0, d / 2.0 + 1.8, 0))
+    glass_clip = Part.makeCylinder(3.85, 3.0, App.Vector(0, d / 2.0 + 3.6, 0), App.Vector(0, 1, 0))
+    glass = glass.common(glass_clip)
+
+    # Rotate around X (+tilt_deg tilts lens UP toward +Z) and move to camera pivot!
+    parts = {}
+    for k, (sh, col) in (
+        ("ref_o4_cam_body", (body, (0.14, 0.15, 0.17))),
+        ("ref_o4_cam_barrel", (barrel, (0.24, 0.26, 0.29))),
+        ("ref_o4_cam_glass", (glass, (0.06, 0.18, 0.42))),
+    ):
+        s = sh.copy()
+        s.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), tilt_deg)
+        s.translate(App.Vector(0.0, py, pz))
+        parts[k] = (s.removeSplitter(), col)
+    return parts
 
 
 def make_prop_disc(radius, height=0.8):
@@ -549,6 +690,46 @@ def build_one_frame(data, out_dir):
     gum_r = place_gummie_in_frame(gum_flat_r, half_gap, gspec, "R")
     register("camera_gummie_L", gum_l, "TPU_Parts", tpu_color)
     register("camera_gummie_R", gum_r, "TPU_Parts", tpu_color)
+
+    # 7. Real ISO 7380 M2x5/M2x6 camera mounting screws through gummies into O4 Lite camera!
+    tilt_deg = cfg["cam_slot_tilt_deg"]
+    ang_r = math.radians(tilt_deg)
+    ax_u = (-math.sin(ang_r), math.cos(ang_r))
+    gum_outer_x = half_gap + t_cam + gspec["flange_thick"]
+    cam_screw_len = 5.0 if name == "2in" else 7.5
+    for idx, s_off in enumerate((-8.0, +8.0)):
+        sy = cfg["cam_pivot_y"] + ax_u[0] * s_off
+        sz = cfg["cam_pivot_z"] + ax_u[1] * s_off
+        # Right camera screw (head outside right gummie, shank pointing -X)
+        cs_r = make_m2_button_screw(shank_len=cam_screw_len)
+        cs_r.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 90.0)
+        cs_r.translate(App.Vector(gum_outer_x, sy, sz))
+        register(f"screw_cam_{idx+1}_R", cs_r, "Hardware", screw_silver)
+        # Left camera screw (head outside left gummie, shank pointing +X)
+        cs_l = make_m2_button_screw(shank_len=cam_screw_len)
+        cs_l.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), -90.0)
+        cs_l.translate(App.Vector(-gum_outer_x, sy, sz))
+        register(f"screw_cam_{idx+1}_L", cs_l, "Hardware", screw_silver)
+        # On 3.5" (19.2 mm bay), add realistic 2.5 mm M2 adapter spacers for 13.44 mm O4 Lite camera!
+        if name == "3.5in":
+            for side, x0 in (("L", -half_gap), ("R", half_gap - 2.6)):
+                sp_c = make_hollow_cylinder(2.6, 3.8, 2.1)
+                sp_c.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 90.0)
+                sp_c.translate(App.Vector(x0, sy, sz))
+                register(f"ref_o4_spacer_{idx+1}_{side}", sp_c, "Reference_Electronics", hw_dark)
+
+    # 8. Detailed Reference Electronics (AIO 25.5x25.5 + DJI O4 Air Unit Lite VTX + Camera)
+    aio_parts = make_fpv_aio_25p5(t_bot)
+    for pname, (sh, col) in aio_parts.items():
+        register(pname, sh, "Reference_Electronics", col)
+
+    vtx_parts = make_dji_o4_lite_vtx(t_bot + 6.6)
+    for pname, (sh, col) in vtx_parts.items():
+        register(pname, sh, "Reference_Electronics", col)
+
+    cam_ref_parts = make_dji_o4_lite_camera((cfg["cam_pivot_y"], cfg["cam_pivot_z"]), tilt_deg)
+    for pname, (sh, col) in cam_ref_parts.items():
+        register(pname, sh, "Reference_Electronics", col)
 
     # Export print-ready flat STLs (outer flange flat on Z=0, ZERO supports!)
     print_dir = os.path.join(stl_dir, "print_ready")

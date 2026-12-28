@@ -130,14 +130,15 @@ def import_stl_object(filepath, name, col, mat):
         obj.data.materials[0] = mat
     else:
         obj.data.materials.append(mat)
-    # Set smooth shading only for curved hardware; micro-bevel plates & molded gummies for crisp edges!
-    if "plate" in name or "gummie" in name:
+    # Keep crisp faceted shading on PCB/chips/electronics too!
+    if "plate" in name or "gummie" in name or name.startswith("ref_"):
         bpy.ops.object.shade_flat()
-        bev = obj.modifiers.new(name="CNC_MicroBevel", type="BEVEL")
-        bev.width = 0.16 if "plate" in name else 0.10
-        bev.segments = 2
-        bev.limit_method = "ANGLE"
-        bev.angle_limit = math.radians(38.0)
+        if "plate" in name or "gummie" in name:
+            bev = obj.modifiers.new(name="CNC_MicroBevel", type="BEVEL")
+            bev.width = 0.16 if "plate" in name else 0.10
+            bev.segments = 2
+            bev.limit_method = "ANGLE"
+            bev.angle_limit = math.radians(38.0)
     else:
         bpy.ops.object.shade_smooth()
         if hasattr(obj.data, "use_auto_smooth"):
@@ -315,24 +316,52 @@ def build_blend(manifest_path, out_blend, render_path):
     col_cf = get_or_create_collection("Carbon_Plates")
     col_tpu = get_or_create_collection("TPU_Parts")
     col_hw = get_or_create_collection("Hardware")
+    col_el = get_or_create_collection("Reference_Electronics")
     col_px = get_or_create_collection("Clearance_Proxies")
     col_st = get_or_create_collection("Studio")
 
     mat_cf = make_carbon_mat("Carbon_Fiber_3K", 0.012)
     mat_cf_cam = make_carbon_mat("Carbon_Fiber_CamSide", 0.010)
     mat_tpu = make_tpu_mat("TPU_Amber_Gold", (0.86, 0.56, 0.06))
-    # Crimson-anodized aluminum standoffs & cross spacers pop INSANELY against matte 3K carbon!
     mat_so = make_metal_mat("Anodized_Crimson_Standoff", (0.58, 0.032, 0.030), metallic=0.88, roughness=0.22)
     mat_sc = make_metal_mat("Stainless_M2_Screw", (0.82, 0.84, 0.88), metallic=0.96, roughness=0.16)
+    # Realistic electronics shaders (PCB, heatsink, gold pads, red gummies, dark camera, sapphire glass!)
+    mat_pcb_blk = make_metal_mat("PCB_Matte_Black", (0.045, 0.052, 0.058), metallic=0.05, roughness=0.45)
+    mat_pcb_grn = make_metal_mat("PCB_DJI_Green", (0.04, 0.16, 0.09), metallic=0.05, roughness=0.42)
+    mat_alu = make_metal_mat("Brushed_Alu_Heatsink", (0.34, 0.36, 0.39), metallic=0.90, roughness=0.30)
+    mat_gold = make_metal_mat("ENIG_Gold_Pads", (0.88, 0.68, 0.16), metallic=0.96, roughness=0.18)
+    mat_ic = make_metal_mat("IC_Epoxy_Black", (0.06, 0.06, 0.07), metallic=0.0, roughness=0.52)
+    mat_gum_red = make_tpu_mat("Silicone_Gummy_Red", (0.68, 0.04, 0.04))
+    mat_cam_body = make_metal_mat("Cam_Anodized_Dark", (0.09, 0.095, 0.11), metallic=0.65, roughness=0.34)
+    mat_lens = make_metal_mat("Lens_Sapphire_Glass", (0.04, 0.16, 0.44), metallic=0.85, roughness=0.04)
 
     for p in man["parts"]:
         pname = p["name"]
-        if p["group"] == "Carbon_Plates":
+        grp = p["group"]
+        if grp == "Carbon_Plates":
             col = col_cf
             mat = mat_cf_cam if "camera_side" in pname else mat_cf
-        elif p["group"] == "TPU_Parts":
+        elif grp == "TPU_Parts":
             col = col_tpu
             mat = mat_tpu
+        elif grp == "Reference_Electronics":
+            col = col_el
+            if "gummies" in pname:
+                mat = mat_gum_red
+            elif "pads" in pname or "connectors" in pname:
+                mat = mat_gold
+            elif "usbc" in pname or "heatsink" in pname or "spacer" in pname:
+                mat = mat_alu
+            elif "vtx_pcb" in pname:
+                mat = mat_pcb_grn
+            elif "aio_pcb" in pname:
+                mat = mat_pcb_blk
+            elif "glass" in pname:
+                mat = mat_lens
+            elif "cam_" in pname:
+                mat = mat_cam_body
+            else:
+                mat = mat_ic
         else:
             col = col_hw
             mat = mat_sc if "screw" in pname else mat_so
