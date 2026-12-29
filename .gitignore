@@ -8,6 +8,7 @@ __pycache__/
 
 # Local reference material & archives (not published)
 images/
+refer-cad/
 frame_design_pack.zip
 BLENDER_REVERSE_ENGINEERING_PLAN.md
 DESIGN.md

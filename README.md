@@ -15,7 +15,19 @@ Lightweight, slammed **`15 mm` Squished-X** acro freestyle FPV frames in **2-inc
 - **Single-sheet simplicity on 2"**: top plate and camera side plates share the exact same `2.0 mm` CF sheet (`3.0 mm` bottom).
 - **Single `12×12 mm` M2 motor pattern & full-size `19×19 mm` camera support on 3.5"** (`19.2 mm` inner gap) alongside **DJI O4 Lite** (with `2.5 mm` side spacers), **HDZero Race V3**, **TBS Unify Pro32 Nano**, and **ELRS Nano RX**.
 - **Single source of truth**: [generate_frames_dxf.py](generate_frames_dxf.py) writes DXFs, previews, and `dxf_output/frames_geometry.json`, which feeds directly into FreeCAD and Blender.
-- **Complete CAD reference assembly**: includes **ISO 7380-1 M2 hex-socket domed button-head screws** (threaded shafts + `1.3 mm` hex recesses, including camera screws through the gummies) and a toggleable `Reference_Electronics` collection with a **45°-rotated `25.5×25.5` AIO FC/ESC** (inspired by OpenAIO), **DJI O4 Air Unit Lite VTX (`30×30×6 mm`)**, and **O4 Lite camera (`13.44×12.36×16.50 mm` at `28°` tilt, plus `2.5 mm` side spacers on 3.5")**.
+- **Complete CAD reference assembly**: includes **ISO 7380-1 M2 hex-socket domed button-head screws** (threaded shafts + `1.3 mm` hex recesses, including camera screws through the gummies), a toggleable `Reference_Electronics` collection (`25.5×25.5` AIO, DJI O4 Lite VTX `30×30×6 mm`, O4 Lite camera at `28°` tilt), and optional Blender `Real_Refer_CAD` imports for local STEP files (`refer-cad/`, gitignored).
+
+### Real Hardware Fit Renders (Local `refer-cad` STEP Models)
+| Flike 2" w/ Real O4 Lite + NeutronRC AT32 AIO | Flike 3.5" w/ Real HGLRC 1804 + Caddx Ratel Pro V2 |
+| :---: | :---: |
+| ![Flike 2" real CAD render](assembled_output/previews/2in_real_cad_preview.png) | ![Flike 3.5" real CAD render](assembled_output/previews/3.5in_real_cad_preview.png) |
+
+**Verified fit findings from real STEP files:**
+- **`Hglrc 1804` motor (`Ø23.3 mm` bell):** drops straight onto the `3.5"` chevron pads.
+- **`Caddx Ratel Pro V2` (`18.95×18.95 mm` body):** slips cleanly into the `19.2 mm` `3.5"` bay (`+0.125 mm/side`).
+- **`NeutronRC AT32 AIO` (`7.51 mm`) + `DJI O4 Lite VTX` (`6.04 mm`):** `13.55 mm` bare — fits inside `h_stack = 15.0 mm` with tight `~0.7 mm` top/bottom margin.
+- **`NeutronRC AT32 AIO` (`7.51 mm`) + `HDZero Race V2` (`7.50 mm`):** `15.01 mm` bare — **bump `h_stack` to `18.0 mm`** if stacking Race V2/V3 above a thick AIO.
+- **`DJI O4 Lite` camera:** bare body is **`14.00 mm` wide** (fits `14.2 mm` `2"` bay); note the stock DJI mounting shroud/clip in the STEP sits outside the side plates unless stripped/adapted.
 
 ---
 

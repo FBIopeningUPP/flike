@@ -307,6 +307,95 @@ def setup_studio(cfg, col):
                     space.clip_end = 5000.0
 
 
+def add_real_refer_cad(cfg, col, mat_alu, mat_pcb_blk, mat_pcb_grn, mat_cam, mat_motor, mat_rx):
+    """Import real manufacturer/community STEP->STL meshes from refer-cad/cache_stl/ if present."""
+    cache_dir = "/home/milind/Designs/flike/refer-cad/cache_stl"
+    if not os.path.isdir(cache_dir):
+        return False
+
+    def load_mesh(filename, obj_name, mat, loc=(0, 0, 0), rot_deg=(0, 0, 0), origin_shift=None, hide_render=False, rot_mode="XYZ"):
+        path = os.path.join(cache_dir, filename)
+        if not os.path.isfile(path):
+            return None
+        if hasattr(bpy.ops.wm, "stl_import"):
+            bpy.ops.wm.stl_import(filepath=path, global_scale=1.0)
+        else:
+            bpy.ops.import_mesh.stl(filepath=path, global_scale=1.0)
+        obj = bpy.context.selected_objects[0]
+        obj.name = obj_name
+        for c in list(obj.users_collection):
+            c.objects.unlink(obj)
+        col.objects.link(obj)
+        if obj.data.materials:
+            obj.data.materials[0] = mat
+        else:
+            obj.data.materials.append(mat)
+        bpy.ops.object.shade_smooth()
+        if origin_shift is not None:
+            for v in obj.data.vertices:
+                v.co.x -= origin_shift[0]
+                v.co.y -= origin_shift[1]
+                v.co.z -= origin_shift[2]
+            obj.data.update()
+        obj.location = loc
+        obj.rotation_mode = rot_mode
+        obj.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+        obj.hide_render = hide_render
+        obj.hide_set(hide_render)
+        return obj
+
+    t_bot = cfg["t_bot"]
+    h_stack = cfg["h_stack"]
+    tilt = cfg.get("cam_slot_tilt_deg", 28.0)
+    is_35 = cfg["name"] == "3.5in"
+    mx = cfg.get("motor_x") or (cfg["wheelbase"] / (2.0 * math.sqrt(2.0)))
+    my = cfg.get("motor_y") or mx
+
+    # 1. Real NeutronRC AT32 AIO (45° diamond, Z=-3.05..+4.46 -> seated 1.0 mm above bottom CF)
+    aio_z = t_bot + 1.0 + 3.05
+    load_mesh("neutronrc_at32_aio.stl", "REAL_NeutronRC_AT32_AIO", mat_pcb_blk,
+              loc=(0.0, 0.0, aio_z), rot_deg=(0.0, 0.0, 45.0))
+
+    # 2. Real DJI O4 Lite VTX (Z=-2.80..+3.24 -> seated right under top plate w/ 0.8 mm gap)
+    vtx_z = t_bot + h_stack - 3.24 - 0.8
+    load_mesh("dji_o4_lite_vtx.stl", "REAL_DJI_O4_Lite_VTX", mat_alu,
+              loc=(0.0, 0.0, vtx_z), rot_deg=(0.0, 0.0, 0.0))
+
+    # 3. Toggleable REAL HDZero Race V2 VTX (hidden in O4 render so no overlap!)
+    load_mesh("hdzero_race2.stl", "REAL_HDZero_RaceV2_VTX", mat_pcb_grn,
+              loc=(0.0, 0.0, t_bot + h_stack - 3.5), rot_deg=(90.0, 0.0, 0.0), hide_render=True)
+
+    # 4. Real Camera: DJI O4 Lite cam (2") / Caddx Ratel Pro V2 19mm (3.5" — toggleable O4!)
+    if not is_35:
+        # O4 Lite cam: width=Y(-22.96..-8.96), lens points +X -> rotZ(90) aligns +Y, then rotX(+tilt) pitches UP!
+        load_mesh("dji_o4_lite_cam.stl", "REAL_DJI_O4_Lite_Cam", mat_cam,
+                  loc=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]),
+                  rot_deg=(tilt, 0.0, 90.0),
+                  origin_shift=(71.0, -15.96, -5.0),
+                  rot_mode="XZY")
+    else:
+        # Caddx Ratel Pro V2 18.95x18.95 mm: lens points +Z -> rotX(-90 + tilt)
+        load_mesh("caddx_ratel_pro_v2.stl", "REAL_Caddx_Ratel_Pro_V2_19mm", mat_cam,
+                  loc=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]),
+                  rot_deg=(-90.0 + tilt, 0.0, 0.0),
+                  origin_shift=(0.0, 0.0, -4.0))
+        load_mesh("dji_o4_lite_cam.stl", "REAL_DJI_O4_Lite_Cam", mat_cam,
+                  loc=(0.0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]),
+                  rot_deg=(tilt, 0.0, 90.0),
+                  origin_shift=(71.0, -15.96, -5.0), hide_render=True, rot_mode="XZY")
+
+    # 5. Real HGLRC 1804 Brushless motors x4 on 3.5" (base Z=-10.00 seated on top of bottom plate!)
+    if is_35:
+        for idx, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            load_mesh("hglrc_1804_motor.stl", f"REAL_HGLRC_1804_Motor_{idx+1}", mat_motor,
+                      loc=(sx * mx, sy * my, t_bot + 10.00), rot_deg=(0.0, 0.0, 0.0))
+
+    # 6. Real Nano RX Pro tucked in rear bay ahead of standoffs
+    load_mesh("nano_rx_pro.stl", "REAL_Nano_RX_Pro", mat_rx,
+              loc=(0.0, cfg["rear_so_y"] + 7.5, t_bot + 2.8), rot_deg=(90.0, 0.0, 0.0))
+    return True
+
+
 def build_blend(manifest_path, out_blend, render_path):
     with open(manifest_path, "r") as f:
         man = json.load(f)
@@ -317,6 +406,7 @@ def build_blend(manifest_path, out_blend, render_path):
     col_tpu = get_or_create_collection("TPU_Parts")
     col_hw = get_or_create_collection("Hardware")
     col_el = get_or_create_collection("Reference_Electronics")
+    col_real = get_or_create_collection("Real_Refer_CAD")
     col_px = get_or_create_collection("Clearance_Proxies")
     col_st = get_or_create_collection("Studio")
 
@@ -368,6 +458,12 @@ def build_blend(manifest_path, out_blend, render_path):
         import_stl_object(p["stl"], pname, col, mat)
 
     add_clearance_proxies(cfg, col_px)
+    mat_motor = make_metal_mat("Motor_Anodized_Titanium", (0.20, 0.22, 0.25), metallic=0.92, roughness=0.24)
+    has_real = add_real_refer_cad(cfg, col_real, mat_alu, mat_pcb_blk, mat_pcb_grn, mat_cam_body, mat_motor, mat_pcb_grn)
+    # Default view: procedural crisp O4 Lite + AIO shown, Real_Refer_CAD ready to toggle in 1 click!
+    if has_real:
+        col_real.hide_render = True
+        col_real.hide_viewport = True
     setup_studio(cfg, col_st)
 
     # Save .blend file first
@@ -387,6 +483,16 @@ def build_blend(manifest_path, out_blend, render_path):
         bpy.ops.render.render(write_still=True)
         print(f"[{cfg['name']}] Rendered EEVEE preview: {render_path}")
         rendered = True
+        # Also render dedicated REAL-CAD hero shot using user's actual refer-cad STEP models!
+        if has_real:
+            col_el.hide_render = True
+            col_real.hide_render = False
+            real_path = render_path.replace("_3d_blender_preview.png", "_real_cad_preview.png")
+            scene.render.filepath = real_path
+            bpy.ops.render.render(write_still=True)
+            print(f"[{cfg['name']}] Rendered REAL refer-cad preview: {real_path}")
+            col_el.hide_render = False
+            col_real.hide_render = True
     except Exception as exc:
         print(f"[{cfg['name']}] EEVEE unavailable ({exc}), falling back to bright Workbench")
     if not rendered:
