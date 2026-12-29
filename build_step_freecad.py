@@ -16,6 +16,7 @@ import os
 import sys
 
 import FreeCAD as App
+import Mesh
 import MeshPart
 import Part
 
@@ -578,12 +579,25 @@ def build_one_frame(data, out_dir):
     stl_dir = os.path.join(out_dir, "parts_stl")
     os.makedirs(stl_dir, exist_ok=True)
 
+    # Proper organized FreeCAD document groups!
+    grp_cf = doc.addObject("App::DocumentObjectGroup", "Carbon_Plates")
+    grp_tpu = doc.addObject("App::DocumentObjectGroup", "TPU_Gummies")
+    grp_hw = doc.addObject("App::DocumentObjectGroup", "Hardware_ISO7380")
+    grp_ref = doc.addObject("App::DocumentObjectGroup", "Reference_Electronics")
+    grp_real = doc.addObject("App::DocumentObjectGroup", "Real_Refer_CAD")
+    group_map = {
+        "Carbon_Plates": grp_cf,
+        "TPU_Parts": grp_tpu,
+        "Hardware": grp_hw,
+        "Reference_Electronics": grp_ref,
+    }
+
     # Colors
     cf_color = (0.14, 0.15, 0.17)
     cf_top_color = (0.19, 0.20, 0.23)
     cf_cam_color = (0.12, 0.19, 0.19)
-    hw_dark = (0.28, 0.30, 0.34)
-    screw_silver = (0.78, 0.80, 0.84)
+    hw_crimson = (0.62, 0.05, 0.05)
+    screw_silver = (0.80, 0.82, 0.86)
 
     export_objs = []
     manifest = {
@@ -595,6 +609,12 @@ def build_one_frame(data, out_dir):
     def register(part_name, shape, group, color_rgb, export_step=True):
         obj = doc.addObject("Part::Feature", part_name)
         obj.Shape = shape
+        if group in group_map:
+            group_map[group].addObject(obj)
+        if App.GuiUp:
+            obj.ViewObject.ShapeColor = color_rgb
+            if group == "Reference_Electronics":
+                obj.ViewObject.Visibility = False
         if export_step:
             export_objs.append(obj)
         # High-quality mesh STL for Blender import (0.04 mm linear, 0.15 rad angular)
@@ -640,12 +660,12 @@ def build_one_frame(data, out_dir):
     register("camera_side_plate_L", cam_l, "Carbon_Plates", cf_cam_color)
     register("camera_side_plate_R", cam_r, "Carbon_Plates", cf_cam_color)
 
-    # 4. Rear Standoffs (2x vertical M2 standoffs)
+    # 4. Rear Standoffs (2x vertical M2 crimson-anodized standoffs)
     so_od = 3.8 if name == "2in" else 4.0
     for side, sx in (("L", -cfg["rear_so_x"]), ("R", +cfg["rear_so_x"])):
         so = make_hollow_cylinder(h_stack, so_od, 1.6)
         so.translate(App.Vector(sx, cfg["rear_so_y"], t_bot))
-        register(f"rear_standoff_{side}", so, "Hardware", hw_dark)
+        register(f"rear_standoff_{side}", so, "Hardware", hw_crimson)
 
         # Top M2 screw (head on top of top plate, shank pointing -Z)
         sc_top = make_m2_button_screw(shank_len=4.5)
@@ -658,12 +678,12 @@ def build_one_frame(data, out_dir):
         sc_bot.translate(App.Vector(sx, cfg["rear_so_y"], 0.0))
         register(f"screw_rear_bot_{side}", sc_bot, "Hardware", screw_silver)
 
-    # 5. Front Cross Spacers (2x horizontal M2 spacers spanning -half_gap -> +half_gap)
+    # 5. Front Cross Spacers (2x stiffer OD 4.5 mm anti-jello M2 spacers spanning -half_gap -> +half_gap)
     for label, (sy, sz) in (("upper", cfg["spacer_up_yz"]), ("lower", cfg["spacer_lo_yz"])):
-        sp = make_hollow_cylinder(gap, 4.0, 1.6)
+        sp = make_hollow_cylinder(gap, 4.5, 1.6)
         sp.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 90.0)
         sp.translate(App.Vector(-half_gap, sy, sz))
-        register(f"cross_spacer_{label}", sp, "Hardware", hw_dark)
+        register(f"cross_spacer_{label}", sp, "Hardware", hw_crimson)
 
         # Right screw (head at +half_gap + t_cam, shank pointing -X)
         sc_r = make_m2_button_screw(shank_len=4.5)
@@ -716,7 +736,7 @@ def build_one_frame(data, out_dir):
                 sp_c = make_hollow_cylinder(2.6, 3.8, 2.1)
                 sp_c.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 90.0)
                 sp_c.translate(App.Vector(x0, sy, sz))
-                register(f"ref_o4_spacer_{idx+1}_{side}", sp_c, "Reference_Electronics", hw_dark)
+                register(f"ref_o4_spacer_{idx+1}_{side}", sp_c, "Reference_Electronics", (0.28, 0.30, 0.34))
 
     # 8. Detailed Reference Electronics (AIO 25.5x25.5 + DJI O4 Air Unit Lite VTX + Camera)
     aio_parts = make_fpv_aio_25p5(t_bot)
@@ -750,6 +770,62 @@ def build_one_frame(data, out_dir):
     pair_shape = gl_c.fuse(gr_c) if False else Part.makeCompound([gl_c, gr_c])
     pair_stl = os.path.join(print_dir, f"{name}_camera_gummie_pair_print_flat.stl")
     MeshPart.meshFromShape(Shape=pair_shape, LinearDeflection=0.03, AngularDeflection=0.12, Relative=False).write(pair_stl)
+
+    # 9. Embed REAL refer-cad hardware meshes into organized FreeCAD group (fast, zero B-Rep bloat!)
+    cache_dir = "/home/milind/Designs/flike/refer-cad/cache_stl"
+    if os.path.isdir(cache_dir):
+        def add_real_mesh(fname, obj_name, loc, rot_axis_deg=None, origin_shift=None, color=(0.3, 0.32, 0.35), visible=True):
+            fpath = os.path.join(cache_dir, fname)
+            if not os.path.isfile(fpath):
+                return
+            m = Mesh.Mesh(fpath)
+            if origin_shift is not None:
+                m.translate(-origin_shift[0], -origin_shift[1], -origin_shift[2])
+            if rot_axis_deg is not None:
+                # Apply list of (axis_vec, deg) in order
+                for ax, dg in rot_axis_deg:
+                    m.rotate(0.0, 0.0, 0.0, ax[0], ax[1], ax[2], math.radians(dg)) if False else None
+                pl = App.Placement()
+                for ax, dg in rot_axis_deg:
+                    pl = App.Placement(App.Vector(0, 0, 0), App.Rotation(App.Vector(*ax), dg)).multiply(pl)
+                pl = App.Placement(App.Vector(*loc), pl.Rotation)
+                m.transform(pl.toMatrix())
+            else:
+                m.translate(*loc)
+            fobj = doc.addObject("Mesh::Feature", obj_name)
+            fobj.Mesh = m
+            grp_real.addObject(fobj)
+            if App.GuiUp:
+                fobj.ViewObject.ShapeColor = color
+                fobj.ViewObject.Visibility = visible
+
+        mx = cfg.get("motor_x") or (cfg["wheelbase"] / (2.0 * math.sqrt(2.0)))
+        my = cfg.get("motor_y") or mx
+        add_real_mesh("neutronrc_at32_aio.stl", "REAL_NeutronRC_AT32_AIO", (0, 0, t_bot + 1.0 + 3.05),
+                      [((0, 0, 1), 45.0)], color=(0.08, 0.09, 0.10))
+        add_real_mesh("dji_o4_lite_vtx.stl", "REAL_DJI_O4_Lite_VTX", (0, 0, t_bot + h_stack - 3.24 - 1.0),
+                      color=(0.35, 0.37, 0.40))
+        add_real_mesh("hdzero_race2.stl", "REAL_HDZero_RaceV2_VTX", (0, 0, t_bot + h_stack - 3.5),
+                      [((1, 0, 0), 90.0)], color=(0.08, 0.25, 0.14), visible=False)
+        add_real_mesh("nano_rx_pro.stl", "REAL_Nano_RX_Pro", (0, cfg["rear_so_y"] + 7.5, t_bot + 2.8),
+                      [((1, 0, 0), 90.0)], color=(0.08, 0.25, 0.14))
+        if name == "2in":
+            add_real_mesh("dji_o4_lite_cam.stl", "REAL_DJI_O4_Lite_Cam",
+                          (0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]),
+                          [((0, 0, 1), 90.0), ((1, 0, 0), tilt_deg)],
+                          origin_shift=(71.0, -15.96, -5.0), color=(0.14, 0.15, 0.17))
+        else:
+            add_real_mesh("caddx_ratel_pro_v2.stl", "REAL_Caddx_Ratel_Pro_V2_19mm",
+                          (0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]),
+                          [((1, 0, 0), -90.0 + tilt_deg)],
+                          origin_shift=(0.0, 0.0, -4.0), color=(0.14, 0.15, 0.17))
+            add_real_mesh("dji_o4_lite_cam.stl", "REAL_DJI_O4_Lite_Cam",
+                          (0, cfg["cam_pivot_y"], cfg["cam_pivot_z"]),
+                          [((0, 0, 1), 90.0), ((1, 0, 0), tilt_deg)],
+                          origin_shift=(71.0, -15.96, -5.0), color=(0.14, 0.15, 0.17), visible=False)
+            for idx, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+                add_real_mesh("hglrc_1804_motor.stl", f"REAL_HGLRC_1804_Motor_{idx+1}",
+                              (sx * mx, sy * my, t_bot + 10.00), color=(0.24, 0.26, 0.29))
 
     doc.recompute()
 

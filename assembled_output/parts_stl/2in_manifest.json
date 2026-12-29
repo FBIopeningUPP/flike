@@ -47,7 +47,7 @@
     "cam_pivot_y": 39.2,
     "cam_pivot_z": 16.0,
     "cam_slot_tilt_deg": 28.0,
-    "tab_fit_clear": 0.12,
+    "tab_fit_clear": 0.06,
     "cam_z_bottom": -1.92,
     "cam_z_top": 35.2,
     "spacer_up_yz": [
@@ -103,7 +103,7 @@
         0.19,
         0.19
       ],
-      "volume_mm3": 1147.0841936130178
+      "volume_mm3": 1150.4921197261745
     },
     {
       "name": "camera_side_plate_R",
@@ -114,16 +114,16 @@
         0.19,
         0.19
       ],
-      "volume_mm3": 1147.0841936130175
+      "volume_mm3": 1150.4921197261745
     },
     {
       "name": "rear_standoff_L",
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_rear_standoff_L.stl",
       "color": [
-        0.28,
-        0.3,
-        0.34
+        0.62,
+        0.05,
+        0.05
       ],
       "volume_mm3": 139.95795271742523
     },
@@ -132,9 +132,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_rear_top_L.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 22.84100514054228
     },
@@ -143,9 +143,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_rear_bot_L.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 27.095274513757946
     },
@@ -154,9 +154,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_rear_standoff_R.stl",
       "color": [
-        0.28,
-        0.3,
-        0.34
+        0.62,
+        0.05,
+        0.05
       ],
       "volume_mm3": 139.95795271742523
     },
@@ -165,9 +165,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_rear_top_R.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 22.84100514054229
     },
@@ -176,9 +176,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_rear_bot_R.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 27.095274513757943
     },
@@ -187,20 +187,20 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_cross_spacer_upper.stl",
       "color": [
-        0.28,
-        0.3,
-        0.34
+        0.62,
+        0.05,
+        0.05
       ],
-      "volume_mm3": 149.8916686880762
+      "volume_mm3": 197.29044784911213
     },
     {
       "name": "screw_spacer_upper_R",
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_spacer_upper_R.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 22.84100514054227
     },
@@ -209,9 +209,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_spacer_upper_L.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 22.841005140542272
     },
@@ -220,20 +220,20 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_cross_spacer_lower.stl",
       "color": [
-        0.28,
-        0.3,
-        0.34
+        0.62,
+        0.05,
+        0.05
       ],
-      "volume_mm3": 149.89166868807615
+      "volume_mm3": 197.29044784911213
     },
     {
       "name": "screw_spacer_lower_R",
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_spacer_lower_R.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 22.841005140542265
     },
@@ -242,9 +242,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_spacer_lower_L.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 22.841005140542265
     },
@@ -257,7 +257,7 @@
         0.56,
         0.06
       ],
-      "volume_mm3": 314.37843753521463
+      "volume_mm3": 306.15295876906185
     },
     {
       "name": "camera_gummie_R",
@@ -268,16 +268,16 @@
         0.56,
         0.06
       ],
-      "volume_mm3": 314.2258678252661
+      "volume_mm3": 306.0003804729044
     },
     {
       "name": "screw_cam_1_R",
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_cam_1_R.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 24.29727156553974
     },
@@ -286,9 +286,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_cam_1_L.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 24.29727156553974
     },
@@ -297,9 +297,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_cam_2_R.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 24.297271565539745
     },
@@ -308,9 +308,9 @@
       "group": "Hardware",
       "stl": "/home/milind/Designs/flike/assembled_output/parts_stl/2in_screw_cam_2_L.stl",
       "color": [
-        0.78,
         0.8,
-        0.84
+        0.82,
+        0.86
       ],
       "volume_mm3": 24.297271565539738
     },

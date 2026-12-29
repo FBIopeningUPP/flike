@@ -428,7 +428,7 @@ def make_2in_config() -> FrameConfig:
         cam_pivot_y=39.2,
         cam_pivot_z=16.0,
         cam_slot_tilt_deg=28.0,
-        tab_fit_clear=0.12,
+        tab_fit_clear=0.06,
 
         cam_z_bottom=-1.92,
         cam_z_top=35.2,
@@ -461,7 +461,7 @@ def make_35in_config() -> FrameConfig:
         t_bot=4.0,
         t_top=2.0,
         t_cam=2.0,
-        h_stack=15.0,                  # slammed 15 mm stack (M2x15 standoffs, fits AIO + HDZero/O4 + ELRS!)
+        h_stack=18.0,                  # 18 mm stack (M2x18) -> real isolation gap above 7.5mm AIO + Race V2/O4 VTX!
         cam_inner_gap=19.2,            # full-size 19.0 mm micro camera + 0.2 mm slip fit (14 mm O4 Lite via spacer)
 
         # Single 12x12 mm M2 pattern (GEPRC SPEEDX2 1804 / T-Motor P1804) + tapered blade arms!
@@ -510,7 +510,7 @@ def make_35in_config() -> FrameConfig:
         cam_pivot_y=42.4,
         cam_pivot_z=18.4,
         cam_slot_tilt_deg=28.0,
-        tab_fit_clear=0.12,
+        tab_fit_clear=0.06,
 
         cam_z_bottom=-1.92,
         cam_z_top=39.0,
@@ -981,7 +981,7 @@ def build_camera_side_plate(cfg: FrameConfig):
 
     # Signature triple-pill zigzag window w/ slimmer athletic flex-necks (1798430594758!)
     lobe_hw = 4.25 if not is_35 else 4.65
-    neck_hw = 1.65 if not is_35 else 1.85
+    neck_hw = 1.40 if not is_35 else 1.55
     cap_ext = 2.55 if not is_35 else 2.85
     zig_off = 0.70 if not is_35 else 0.80
 
@@ -1200,7 +1200,7 @@ def cam_gummie_spec(cfg: FrameConfig) -> dict:
     """Single source of truth for realistic, support-free FDM TPU 95A camera pod gummies."""
     is_35 = cfg.name == "3.5in"
     lobe_hw = 4.25 if not is_35 else 4.65
-    neck_hw = 1.65 if not is_35 else 1.85
+    neck_hw = 1.40 if not is_35 else 1.55
     cap_ext = 2.55 if not is_35 else 2.85
     zig_off = 0.70 if not is_35 else 0.80
     fit_clear = 0.10          # per-side radial slip gap inside 2.0 mm CF window (0.20 mm total)
@@ -1311,7 +1311,7 @@ def render_gummies_spec_sheet(frames_data: list, out_path: str):
             ax.add_patch(mpatches.Polygon(sample_bpts(capsule_bpts(p1, p2, gspec["slot_w"]), 14),
                                           closed=True, facecolor="white", edgecolor="#92400e", linewidth=1.1, zorder=4))
         for sp_pt in (cfg.spacer_up_yz, cfg.spacer_lo_yz):
-            ax.add_patch(mpatches.Circle(sp_pt, 2.0, facecolor="#dc2626", edgecolor="#7f1d1d", alpha=0.75, zorder=5))
+            ax.add_patch(mpatches.Circle(sp_pt, 2.25, facecolor="#dc2626", edgecolor="#7f1d1d", alpha=0.75, zorder=5))
         xs = [p[0] for p in flange_xy]; ys = [p[1] for p in flange_xy]
         pad = 6.5
         ax.set_xlim(min(xs)-pad, max(xs)+pad)
@@ -1469,9 +1469,9 @@ def render_frame_preview(cfg: FrameConfig, bot, top, cam, total_carbon_g: float,
                                          facecolor="#ef4444", alpha=0.35, edgecolor="#b91c1c", zorder=5, label="Top plate"))
     # Draw realistic TPU gummie 3-slot overlay
     draw_gummie_2d_overlay(axes[2], cfg, cam_gummie_spec(cfg), draw_legend=True)
-    # Show spacer cross-sections (OD 4.0 mm)
-    for sy_p, lbl in [(cfg.spacer_up_yz, "Cross spacer"), (cfg.spacer_lo_yz, None)]:
-        axes[2].add_patch(mpatches.Circle(sy_p, 2.0, facecolor="#94a3b8", edgecolor="#0f172a", linewidth=0.9, zorder=7, label=lbl))
+    # Show spacer cross-sections (OD 4.5 mm stiffer anti-jello cross spacers)
+    for sy_p, lbl in [(cfg.spacer_up_yz, "Cross spacer (OD 4.5)"), (cfg.spacer_lo_yz, None)]:
+        axes[2].add_patch(mpatches.Circle(sy_p, 2.25, facecolor="#94a3b8", edgecolor="#0f172a", linewidth=0.9, zorder=7, label=lbl))
     axes[2].legend(loc="lower left", fontsize=6.5, framealpha=0.9)
     axes[2].set_xlabel("Frame Y (forward →, mm)")
     axes[2].set_ylabel("Frame Z (up ↑, mm)")
