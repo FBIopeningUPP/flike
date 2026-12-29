@@ -460,10 +460,12 @@ def build_blend(manifest_path, out_blend, render_path):
     add_clearance_proxies(cfg, col_px)
     mat_motor = make_metal_mat("Motor_Anodized_Titanium", (0.20, 0.22, 0.25), metallic=0.92, roughness=0.24)
     has_real = add_real_refer_cad(cfg, col_real, mat_alu, mat_pcb_blk, mat_pcb_grn, mat_cam_body, mat_motor, mat_pcb_grn)
-    # Default view: procedural crisp O4 Lite + AIO shown, Real_Refer_CAD ready to toggle in 1 click!
+    # Default view: show REAL refer-cad models whenever present (procedural dummy stays toggleable)!
     if has_real:
-        col_real.hide_render = True
-        col_real.hide_viewport = True
+        col_el.hide_render = True
+        col_el.hide_viewport = True
+        col_real.hide_render = False
+        col_real.hide_viewport = False
     setup_studio(cfg, col_st)
 
     # Save .blend file first
